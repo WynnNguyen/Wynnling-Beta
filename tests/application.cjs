@@ -21,4 +21,24 @@ for(let i=0;i<5;i++){ctx.WynnlingBuild.start(2,i);assert.match(app.innerHTML,/wi
 ctx.v22Open(0);ctx.v22Begin('assessment');for(let i=0;i<10;i++){ctx.v22Input('wrong');ctx.v22Check();ctx.v22Check();ctx.v22Next()}assert.equal(ctx.WynnlingAttempts.state().records.size,10);assert.match(app.innerHTML,/0\/10/);
 // Existing numerical matching must generate real pairs rather than access undefined banks.
 ctx.v22Open(0);ctx.v22MatchStart();assert.match(app.innerHTML,/match-choice/);assert.doesNotMatch(app.innerHTML,/undefined/);
+// Every Present Simple hub must expose matching, and matching must keep the selected bank.
+const {createRuntime}=require('./runtime.cjs');
+for(const language of ['en','vi'])for(let si=0;si<6;si++){
+ const r=createRuntime();r.run(`language='${language}';goSession(0,${si})`);
+ const button=[...r.app.innerHTML.matchAll(/<button[^>]*onclick="([^"]+)"[^>]*>([^<]+)<\/button>/g)].find(m=>m[2].includes(language==='vi'?'Bắt đầu nối từ':'Start matching'));
+ assert.ok(button,`Missing Present Simple matching entry: ${language}/${si}`);
+ r.run(button[1]);assert.equal(r.run('view'),'match');assert.equal(r.run('session'),si);
+ const total=r.run('current().words.length');
+ for(let round=0;round<r.run('matchBatches.length');round++){
+  const pairs=r.run('matchPairs');assert.ok(pairs.every(p=>p.word===r.run(`units[0].sessions[${si}].words[${p.id}]`)));
+  for(const pair of pairs){r.run(`chooseMatch('left',${pair.id});chooseMatch('right',${pair.id})`)}
+  if(round+1<r.run('matchBatches.length'))r.run('matchRound++;prepareMatch();matching()');
+ }
+ assert.equal(r.run('vocabRecord().seen.length'),total);
+ const saved=createRuntime({storage:Object.fromEntries(r.storage)});assert.equal(saved.run(`vocabProgress['0-${si}'].seen.length`),total);
+ assert.ok(r.app.innerHTML.includes(`startVocabQuiz(0,${si})`));
+ r.run(`startVocabQuiz(0,${si})`);assert.equal(r.run('view'),'psVocabCheck','Matching continues into the existing Present Simple quiz');
+ r.ctx.WynnlingAttempts.cancel();r.run(`goSession(0,${si})`);assert.equal(r.run('view'),'psHub');assert.ok(r.app.innerHTML.includes(`${total}/${total}`));
+}
+console.log('Present Simple UI passed: matching entry, all session banks, complete rounds, persisted progress, quiz and return navigation in both languages.');
 console.log(`Application integration passed: ${scripts.length} shipped scripts, 21 sessions, ${models} translation models, 4 exercise engines, cumulative scope, matching, repeated submissions.`);

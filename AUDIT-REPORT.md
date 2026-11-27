@@ -104,3 +104,13 @@ Initial failures/reproductions included wrong shared session, missing dashboard 
 **Educational accuracy:** the reviewed models/hints and tested equivalences pass, while meaning-changing grammar/time/punctuation cases are rejected. Kinship ambiguity, a few context-dependent prompts and broader natural paraphrases still require teacher judgment.
 
 **Beta readiness:** suitable for controlled beta testing with these documented limitations. This is not a guarantee that every browser, device or possible answer is bug-free. The existing Wynnling Beta remains the maintained application.
+
+## Follow-up — Present Simple matching access (27 November 2026)
+
+The earlier audit missed a lesson-screen omission: the custom Present Simple hub exposed its vocabulary quiz, grammar and translation activities but had no Matching entry. The shared matching engine and the lesson banks were intact.
+
+- Restored the Matching card in all six Present Simple sessions, with English/Vietnamese labels and the existing saved word-coverage count. Existing cards, vocabulary and design are preserved.
+- Routed the matching completion button into the existing Present Simple vocabulary quiz, so it stays on the same session and uses the native quiz interface.
+- Extended the integration test to open the rendered matching link for each session in both languages, complete all rounds using that session's bank, verify saved coverage after a runtime reload, continue into the quiz and return to the lesson hub.
+- Executed `node tests/check.cjs`: all six suites passed; 3,474 generated inline handlers compile. Existing 21-session, 240-translation and 488-vocabulary checks pass.
+- Browser verification: completed the Family & Relationships bank (29/29), confirmed progress on return, followed the completion link into its Present Simple quiz, tested unfinished-quiz exit confirmation, and checked English/Vietnamese cards at 1280px, 390px and 320px widths. At 320px, the main content's scroll width and client width both measured 277px.

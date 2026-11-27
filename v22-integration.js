@@ -37,7 +37,7 @@ drill=function(){if(drillIndex>=5)return A.finish();return oldDrill()};
 checkDrill=function(){if(drillChecked||!answer.trim())return;const item=grammarItems[drillTense][drillType][drillIndex],correct=grammarAnswerCorrect(item,answer);
  drillAnswers.push({answer,correct});A.record(drillIndex,{prompt:item[0],model:item[1]},answer,correct,x=>grammarAnswerCorrect(item,x),drillType==='frequency'?frequencyOptions:[]);drillChecked=true;drill();};
 const oldStartVocab=startVocabQuiz;
-startVocabQuiz=function(u,s){if(!WynnlingData.validSession(u,s)||!WynnlingData.wordBank(units[u].sessions[s].words))return WynnlingData.unavailable();A.begin({restart:()=>startVocabQuiz(u,s)});oldStartVocab(u,s)};
+startVocabQuiz=function(u,s){if(!WynnlingData.validSession(u,s)||!WynnlingData.wordBank(units[u].sessions[s].words))return WynnlingData.unavailable();if(u===0)return window.psVocabStart(s);A.begin({restart:()=>startVocabQuiz(u,s)});oldStartVocab(u,s)};
 const oldQuiz=vocabQuiz;
 vocabQuiz=function(){if(quizIndex>=quizDeck.length){const score=quizResults.filter(Boolean).length;updateVocabRecord({quizBest:Math.max(score,vocabRecord().quizBest||0)});return A.finish()}oldQuiz();document.querySelectorAll('.quiz-choice').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('selected'))))};
 checkVocabQuiz=function(){if(quizChecked||!quizAnswer.trim())return;const word=current().words[quizDeck[quizIndex]],expected=word[0],easy=quizIndex<5;
