@@ -14,8 +14,7 @@
     grammar: ['Grammar drill', 'Luyện ngữ pháp'],
     translation: ['Translation', 'Dịch câu'],
     listening: ['Listening · Shopping prices', 'Luyện nghe · Giá mua sắm'],
-    mixed: ['Unit 5 assessment', 'Kiểm tra Bài 5'],
-    formula: ['Unit 5 grammar formulas', 'Công thức ngữ pháp Bài 5']
+    mixed: ['Unit 5 assessment', 'Kiểm tra Bài 5']
   };
   const ruleGroups = [
     ['comp', 'short', 'e', 'double', 'y', 'long', 'irregular'],
@@ -28,7 +27,7 @@
     double: 'Nguyên âm ngắn + phụ âm cuối', y: 'Phụ âm + y · -ier / -iest',
     long: 'Tính từ dài · more / most', one: 'one (số ít) · ones (số nhiều)'
   };
-  let attempt;
+  let attempt, referenceTopic;
 
   const comparisonUnit = {
     id: 'comparisons', name: 'Comparatives & Superlatives',
@@ -123,15 +122,26 @@
       </div>`).join('')}</div>`);
   }
 
+  function grammarCards() {
+    return Object.entries(unit5Grammar).map(([id, topic]) => `<article class="tense-topic v24-tense">
+      <span class="tag">A1–A2</span><h3>${e(local(topic.title))}</h3>
+      <p>${e(local(topic.description))}</p>
+      <button class="btn" aria-label="${e(l('Review', 'Ôn') + ' · ' + local(topic.title))}" onclick="WynnlingComparisons.formula('${id}')">${l('Review formulas & practise', 'Xem công thức & luyện tập')} →</button>
+    </article>`).join('');
+  }
+
   function formulaReference() {
+    const topic = unit5Grammar[referenceTopic];
+    const forms = topic.forms ? `<div class="formula-grid">${topic.forms.map(([en, vi, pattern, example, meaning]) => `<section class="formula-card">
+      <h3>${e(l(en, vi))}</h3><code>${e(pattern)}</code><p><b>${e(example)}</b><br><span class="muted">${e(meaning)}</span></p>
+    </section>`).join('')}</div>` : '';
     shell(`<div class="route-back"><button class="btn outline small" onclick="navigate('grammarTopics')">← ${l('Back to Grammar Formulas', 'Về công thức ngữ pháp')}</button></div>
       <div class="eyebrow">${l('Grammar reference · A1–A2', 'Thư viện ngữ pháp · A1–A2')}</div>
-      <h1>${local(labels.formula)}</h1>
-      <div class="formula-grid">${ruleGroups.map((keys, index) => `<section class="formula-card">
-        <h3>${e(comparisonUnit.sessions[index].name)}</h3>
-        ${ruleCards(keys)}
-        <div class="formula-actions"><button class="btn" onclick="WynnlingComparisons.start('grammar',${index},true)">${l('Practise 5 questions', 'Luyện 5 câu')} →</button></div>
-      </section>`).join('')}</div>`);
+      <h1>${e(local(topic.title))}</h1><p>${e(local(topic.description))}</p>
+      ${forms}
+      ${topic.note ? `<p class="concept-note">${e(local(topic.note))}</p>` : ''}
+      ${topic.rules ? ruleCards(topic.rules) : `<p class="note">${l('V₀ = base verb, e.g. work, buy, wear.', 'V₀ = động từ nguyên mẫu, ví dụ work, buy, wear.')}</p>`}
+      <div class="footer-actions"><button class="btn" onclick="WynnlingComparisons.start('grammar',${topic.session},'${referenceTopic}')">${l('Practise 5 questions', 'Luyện 5 câu')} →</button></div>`);
   }
 
   function formatPrice(cents) {
@@ -229,7 +239,7 @@
   }
 
   function returnFromPractice() {
-    if (attempt.reference) return WynnlingComparisons.formula();
+    if (attempt.reference) return WynnlingComparisons.formula(attempt.reference);
     if (attempt.kind === 'mixed') return v23OpenUnit(unitIndex);
     return goSession(unitIndex, attempt.session);
   }
@@ -261,7 +271,7 @@
         `<textarea ${inputAttrs} class="answer ${answerClass}" placeholder="${placeholder}">${e(answer)}</textarea>` :
         `<input ${inputAttrs} type="text" ${item.cents === undefined ? '' : 'inputmode="decimal"'} class="short-answer ${answerClass}" autocomplete="off" placeholder="${placeholder}" value="${e(answer)}">`}`;
     const backLabel = reference ? l('Back to formulas', 'Về công thức') : kind === 'mixed' ? l('Back to Unit 5', 'Về Bài 5') : l('Back to session', 'Về buổi học');
-    const eyebrow = kind === 'mixed' ? comparisonUnit.name : `${comparisonUnit.name} · ${comparisonUnit.sessions[session].name}`;
+    const eyebrow = reference ? local(unit5Grammar[reference].title) : kind === 'mixed' ? comparisonUnit.name : `${comparisonUnit.name} · ${comparisonUnit.sessions[session].name}`;
     shell(`<div class="practice comparison-practice">
       <div class="eyebrow">${e(eyebrow)}</div><h1>${local(labels[kind])}</h1>
       <div class="row muted"><span>${l('Question', 'Câu')} ${index + 1} / ${total}${item.lines ? ` · ${l('Dialogue', 'Đoạn hội thoại')} ${item.dialogue + 1} / ${dialogues.length}` : ''}</span><span>${percentage}%</span></div>
@@ -289,13 +299,15 @@
       </div></div>`);
   }
 
-  function startPractice(kind, index, reference = false) {
-    if (!Object.hasOwn(labels, kind) || kind === 'formula' || !sessions[index]) return WynnlingData.unavailable();
+  function startPractice(kind, index, reference) {
+    const topic = Object.hasOwn(unit5Grammar, reference) ? unit5Grammar[reference] : null;
+    if (!Object.hasOwn(labels, kind) || !sessions[index] || (reference && (kind !== 'grammar' || topic?.session !== index))) return WynnlingData.unavailable();
     unit = unitIndex;
     session = index;
     let deck = itemsFor(kind, index);
-    if (reference) deck = shuffle(deck).slice(0, 5);
-    else if (kind !== 'listening') deck = shuffle(deck);
+    if (topic?.drills) deck = topic.drills.map(question => deck[question]);
+    if (kind !== 'listening') deck = shuffle(deck);
+    if (topic) deck = deck.slice(0, 5);
     attempt = {deck, kind, session: index, reference, index: 0, answer: '', checked: false, correct: false, hints: {}};
     A.begin({
       restart: () => startPractice(kind, index, reference),
@@ -308,7 +320,15 @@
   }
 
   window.WynnlingComparisons = {
-    formula() { view = 'comparisonFormula'; formulaReference(); window.scrollTo(0, 0); },
+    grammarCards,
+    inGrammarPractice() { return view === 'comparisonPractice' && Boolean(attempt?.reference); },
+    formula(id) {
+      if (!Object.hasOwn(unit5Grammar, id)) return WynnlingData.unavailable();
+      referenceTopic = id;
+      view = 'comparisonFormula';
+      formulaReference();
+      window.scrollTo(0, 0);
+    },
     start: startPractice,
     back() { A.leave(returnFromPractice); },
     toggleHint(key) {

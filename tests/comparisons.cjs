@@ -4,7 +4,7 @@ const {createRuntime} = require('./runtime.cjs');
 function exercise(runtime, kind, index, count, responses, reference = false) {
   const {app, ctx} = runtime;
   const C = ctx.WynnlingComparisons;
-  C.start(kind, index, reference);
+  C.start(kind, index, reference || undefined);
   const seen = new Set();
   assert.match(app.innerHTML, /role="progressbar"[^>]+aria-valuenow="0"/);
   for (let i = 0; i < count; i++) {
@@ -102,14 +102,24 @@ for (const language of ['en', 'vi']) {
   assert.equal(run('view'), 'unitDetail');
   assert.match(app.innerHTML, /100%/);
   run("navigate('grammarTopics')");
-  assert.match(app.innerHTML, /WynnlingComparisons.formula\(\)/);
-  ctx.WynnlingComparisons.formula();
-  assert.match(app.innerHTML, /more cheaper/);
-  assert.match(app.innerHTML, /mustn’t/);
-  assert.match(app.innerHTML, /start\('grammar',0,true\)/);
-  exercise(runtime, 'grammar', 0, 5, mixed, true);
-  ctx.WynnlingAttempts.lessons();
-  assert.equal(run('view'), 'comparisonFormula');
+  const grammarTopics = run('unit5Grammar');
+  for (const id of ['comparatives', 'superlatives', 'haveTo', 'needTo', 'wantTo', 'wouldLikeTo', 'shopping']) {
+    assert.ok(app.innerHTML.includes(`WynnlingComparisons.formula('${id}')`), id);
+  }
+  for (const [id, topic] of Object.entries(grammarTopics)) {
+    ctx.WynnlingComparisons.formula(id);
+    assert.ok(app.innerHTML.includes(topic.title[language === 'vi' ? 1 : 0].replace('&', '&amp;')));
+    for (const [, , pattern, example, meaning] of topic.forms || []) {
+      for (const value of [pattern, example, meaning]) assert.ok(app.innerHTML.includes(value), value);
+    }
+    assert.ok(app.innerHTML.includes(`start('grammar',${topic.session},'${id}')`));
+    const eligible = (topic.drills || sessions[topic.session].grammar.map((_, i) => i))
+      .map(i => sessions[topic.session].grammar[i][0]);
+    exercise(runtime, 'grammar', topic.session, 5, new Map(eligible.map(prompt => [prompt, mixed.get(prompt)])), id);
+    ctx.WynnlingAttempts.lessons();
+    assert.equal(run('view'), 'comparisonFormula');
+    assert.ok(app.innerHTML.includes(`start('grammar',${topic.session},'${id}')`));
+  }
 
   const listening = new Map(dialogues.flatMap(({questions}) => questions.map(([prompt, model, options]) => {
     if (options) return [prompt, {response: model, reject: options[0]}];
