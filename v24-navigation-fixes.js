@@ -67,7 +67,7 @@ grammarTopics=function(){
  const count=tenseGuides[u.id]?.types?.length||0;
  const label=locale()?({present:"Present Simple",continuous:"Present Continuous",future:"Future Simple"}[u.id]):u.id==="present"?"Thì hiện tại đơn":u.id==="continuous"?"Thì hiện tại tiếp diễn":"Thì tương lai đơn";
  return '<article class="tense-topic v24-tense"><span class="tag">A1–A2</span><h3>'+safe(u.name)+'</h3><small class="v24-tense-sub">'+label+'</small><p>'+count+' '+(locale()?"dạng công thức · 5 câu luyện tập mỗi dạng":"formula patterns · five practice questions each")+'</p><button class="btn" onclick="setTense(\''+u.id+'\')">'+(locale()?"Xem công thức & luyện tập":"Review formulas & practise")+' →</button></article>';
- }).join("")+'</div><h2>'+(locale()?"Ngữ pháp Bài 5":"Unit 5 Grammar")+'</h2><div class="tense-topic-grid">'+WynnlingComparisons.grammarCards()+'</div></section>');
+ }).join("")+WynnlingComparisons.grammarCards()+'</div></section>');
 };
 const oldReview=review;
 review=function(){

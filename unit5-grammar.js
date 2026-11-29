@@ -3,7 +3,7 @@ const unit5Grammar = {
   comparatives: {
     title: ['Comparatives', 'So sánh hơn'],
     description: ['Compare two things using -er or more and than.', 'So sánh hai đối tượng với -er hoặc more và than.'],
-    session: 0, rules: ['short', 'e', 'double', 'y', 'long', 'irregular'],
+    session: 0, drills: [0, 2, 3, 4, 5], rules: ['short', 'e', 'double', 'y', 'long', 'irregular'],
     forms: [
       ['Short adjectives', 'Tính từ ngắn', 'A + be + adjective-er + than + B', 'This bag is cheaper than that one.', 'Cái túi này rẻ hơn cái túi kia.'],
       ['Long adjectives', 'Tính từ dài', 'A + be + more + adjective + than + B', 'These shoes are more comfortable than those shoes.', 'Đôi giày này thoải mái hơn đôi giày kia.'],
@@ -14,7 +14,7 @@ const unit5Grammar = {
   superlatives: {
     title: ['Superlatives', 'So sánh nhất'],
     description: ['Identify the highest or lowest degree within a group.', 'Chỉ đối tượng có mức độ cao nhất hoặc thấp nhất trong một nhóm.'],
-    session: 1, rules: ['short', 'e', 'double', 'y', 'long', 'group', 'irregular'],
+    session: 1, drills: [0, 2, 3, 4, 5], rules: ['short', 'e', 'double', 'y', 'long', 'group', 'irregular'],
     forms: [
       ['Short adjectives', 'Tính từ ngắn', 'S + be + the + adjective-est (+ noun) + in / of + group', 'This is the cheapest bag in the store.', 'Đây là chiếc túi rẻ nhất trong cửa hàng.'],
       ['Long adjectives', 'Tính từ dài', 'S + be + the most + adjective (+ noun) + in / of + group', 'This jacket is the most expensive of the three.', 'Chiếc áo khoác này đắt nhất trong ba chiếc.'],
@@ -65,10 +65,18 @@ const unit5Grammar = {
       ['Question', 'Câu hỏi', 'Would + S + like to + V₀?', 'Would you like to try on these gloves?', 'Bạn có muốn thử đôi găng tay này không?']
     ],
     note: ['Would stays the same for every subject. “I’d like to” means “I would like to.” Start a question with Would and put not after would in a negative.', 'Would giữ nguyên với mọi chủ ngữ. “I’d like to” là dạng rút gọn của “I would like to.” Đặt Would đầu câu hỏi và đặt not sau would trong câu phủ định.']
+  }
+};
+
+const unit5GrammarGroups = {
+  comparisons: {
+    title: ['Comparatives & Superlatives', 'So sánh hơn và so sánh nhất'],
+    description: ['Compare two things or show which one stands out in a group.', 'So sánh hai đối tượng hoặc chỉ ra đối tượng nổi bật nhất trong một nhóm.'],
+    topics: ['comparatives', 'superlatives']
   },
-  shopping: {
-    title: ['Shopping & Preferences', 'Mua sắm và sở thích'],
-    description: ['Ask about prices and say which item you prefer.', 'Hỏi giá và nói bạn thích món đồ nào hơn.'],
-    session: 2, rules: ['prefer', 'one', 'price', 'comp', 'super', 'group']
+  toInfinitives: {
+    title: ['Have to, Need to, Want to & Would like to', 'Have to, Need to, Want to và Would like to'],
+    description: ['Talk about obligations, needs, wants, and polite wishes. After to, use the base verb (V₀), as in to work, to buy, or to wear.', 'Nói về nghĩa vụ, nhu cầu, mong muốn và cách nói lịch sự. Sau to, dùng động từ nguyên mẫu (V₀), như to work, to buy hoặc to wear.'],
+    topics: ['haveTo', 'needTo', 'wantTo', 'wouldLikeTo']
   }
 };

@@ -103,22 +103,30 @@ for (const language of ['en', 'vi']) {
   assert.match(app.innerHTML, /100%/);
   run("navigate('grammarTopics')");
   const grammarTopics = run('unit5Grammar');
-  for (const id of ['comparatives', 'superlatives', 'haveTo', 'needTo', 'wantTo', 'wouldLikeTo', 'shopping']) {
-    assert.ok(app.innerHTML.includes(`WynnlingComparisons.formula('${id}')`), id);
-  }
-  for (const [id, topic] of Object.entries(grammarTopics)) {
-    ctx.WynnlingComparisons.formula(id);
-    assert.ok(app.innerHTML.includes(topic.title[language === 'vi' ? 1 : 0].replace('&', '&amp;')));
-    for (const [, , pattern, example, meaning] of topic.forms || []) {
-      for (const value of [pattern, example, meaning]) assert.ok(app.innerHTML.includes(value), value);
+  const grammarGroups = run('unit5GrammarGroups');
+  assert.equal((app.innerHTML.match(/class="tense-topic-grid"/g) || []).length, 1);
+  assert.equal((app.innerHTML.match(/class="tense-topic v24-tense"/g) || []).length, 5);
+  assert.doesNotMatch(app.innerHTML, /WynnlingComparisons\.start\(/);
+  for (const [groupId, group] of Object.entries(grammarGroups)) {
+    run("navigate('grammarTopics')");
+    assert.ok(app.innerHTML.includes(`WynnlingComparisons.formula('${groupId}')`), groupId);
+    ctx.WynnlingComparisons.formula(groupId);
+    const title = group.title[language === 'vi' ? 1 : 0].replace('&', '&amp;');
+    assert.ok(app.innerHTML.includes(`<h1>${title}</h1>`));
+    assert.equal((app.innerHTML.match(/class="formula-card"/g) || []).length, group.topics.length);
+    for (const id of group.topics) {
+      const topic = grammarTopics[id];
+      for (const [, , pattern, example, meaning] of topic.forms) {
+        for (const value of [pattern, example, meaning]) assert.ok(app.innerHTML.includes(value), value);
+      }
+      assert.ok(app.innerHTML.includes(`start('grammar',${topic.session},'${id}')`));
+      const prompts = topic.drills.map(i => sessions[topic.session].grammar[i][0]);
+      exercise(runtime, 'grammar', topic.session, 5, new Map(prompts.map(prompt => [prompt, mixed.get(prompt)])), id);
+      assert.deepEqual([...ctx.WynnlingAttempts.state().records.values()].map(record => record.item.prompt), Array.from(prompts));
+      ctx.WynnlingAttempts.lessons();
+      assert.equal(run('view'), 'comparisonFormula');
+      assert.ok(app.innerHTML.includes(`<h1>${title}</h1>`));
     }
-    assert.ok(app.innerHTML.includes(`start('grammar',${topic.session},'${id}')`));
-    const eligible = (topic.drills || sessions[topic.session].grammar.map((_, i) => i))
-      .map(i => sessions[topic.session].grammar[i][0]);
-    exercise(runtime, 'grammar', topic.session, 5, new Map(eligible.map(prompt => [prompt, mixed.get(prompt)])), id);
-    ctx.WynnlingAttempts.lessons();
-    assert.equal(run('view'), 'comparisonFormula');
-    assert.ok(app.innerHTML.includes(`start('grammar',${topic.session},'${id}')`));
   }
 
   const listening = new Map(dialogues.flatMap(({questions}) => questions.map(([prompt, model, options]) => {

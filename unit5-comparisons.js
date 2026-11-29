@@ -27,7 +27,7 @@
     double: 'Nguyên âm ngắn + phụ âm cuối', y: 'Phụ âm + y · -ier / -iest',
     long: 'Tính từ dài · more / most', one: 'one (số ít) · ones (số nhiều)'
   };
-  let attempt, referenceTopic;
+  let attempt, referenceGroup;
 
   const comparisonUnit = {
     id: 'comparisons', name: 'Comparatives & Superlatives',
@@ -123,25 +123,38 @@
   }
 
   function grammarCards() {
-    return Object.entries(unit5Grammar).map(([id, topic]) => `<article class="tense-topic v24-tense">
-      <span class="tag">A1–A2</span><h3>${e(local(topic.title))}</h3>
-      <p>${e(local(topic.description))}</p>
-      <button class="btn" aria-label="${e(l('Review', 'Ôn') + ' · ' + local(topic.title))}" onclick="WynnlingComparisons.formula('${id}')">${l('Review formulas & practise', 'Xem công thức & luyện tập')} →</button>
+    return Object.entries(unit5GrammarGroups).map(([id, group]) => `<article class="tense-topic v24-tense">
+      <span class="tag">A1–A2</span><h3>${e(local(group.title))}</h3>
+      <p>${group.topics.length} ${l('grammar topics · five practice questions each', 'chủ điểm · 5 câu luyện tập mỗi chủ điểm')}</p>
+      <button class="btn" aria-label="${e(l('Review', 'Ôn') + ' · ' + local(group.title))}" onclick="WynnlingComparisons.formula('${id}')">${l('Review formulas & practise', 'Xem công thức & luyện tập')} →</button>
     </article>`).join('');
   }
 
   function formulaReference() {
-    const topic = unit5Grammar[referenceTopic];
-    const forms = topic.forms ? `<div class="formula-grid">${topic.forms.map(([en, vi, pattern, example, meaning]) => `<section class="formula-card">
-      <h3>${e(l(en, vi))}</h3><code>${e(pattern)}</code><p><b>${e(example)}</b><br><span class="muted">${e(meaning)}</span></p>
-    </section>`).join('')}</div>` : '';
+    const group = unit5GrammarGroups[referenceGroup];
     shell(`<div class="route-back"><button class="btn outline small" onclick="navigate('grammarTopics')">← ${l('Back to Grammar Formulas', 'Về công thức ngữ pháp')}</button></div>
       <div class="eyebrow">${l('Grammar reference · A1–A2', 'Thư viện ngữ pháp · A1–A2')}</div>
-      <h1>${e(local(topic.title))}</h1><p>${e(local(topic.description))}</p>
-      ${forms}
-      ${topic.note ? `<p class="concept-note">${e(local(topic.note))}</p>` : ''}
-      ${topic.rules ? ruleCards(topic.rules) : `<p class="note">${l('V₀ = base verb, e.g. work, buy, wear.', 'V₀ = động từ nguyên mẫu, ví dụ work, buy, wear.')}</p>`}
-      <div class="footer-actions"><button class="btn" onclick="WynnlingComparisons.start('grammar',${topic.session},'${referenceTopic}')">${l('Practise 5 questions', 'Luyện 5 câu')} →</button></div>`);
+      <h1>${e(local(group.title))}</h1>
+      <section class="overview-section"><h2>${l('When to use these structures', 'Khi nào dùng các cấu trúc này')}</h2>
+        <div class="card"><p>${e(local(group.description))}</p></div>
+      </section>
+      <section class="overview-section"><h2>${l('Structures and formulas', 'Cấu trúc và công thức')}</h2>
+        <div class="formula-grid">${group.topics.map(id => {
+          const topic = unit5Grammar[id];
+          return `<section class="formula-card">
+            <h3>${e(local(topic.title))}</h3><p>${e(local(topic.description))}</p>
+            ${topic.forms.map(([en, vi, pattern, example, meaning]) => `<div>
+              <b>${e(l(en, vi))}</b><code>${e(pattern)}</code>
+              <p class="example"><b>${e(example)}</b><br>${e(meaning)}</p>
+            </div>`).join('')}
+            <div class="concept-note">${e(local(topic.note))}</div>
+            ${topic.rules ? `<details class="comparison-disclosure"><summary>${l('Spelling and usage rules', 'Quy tắc chính tả và cách dùng')}</summary>${ruleCards(topic.rules)}</details>` : ''}
+            <div class="formula-actions">
+              <button class="btn small" aria-label="${e(l('Practise 5 questions', 'Luyện 5 câu') + ' · ' + local(topic.title))}" onclick="WynnlingComparisons.start('grammar',${topic.session},'${id}')">${l('Practise 5 questions', 'Luyện 5 câu')} →</button>
+            </div>
+          </section>`;
+        }).join('')}</div>
+      </section>`);
   }
 
   function formatPrice(cents) {
@@ -239,7 +252,10 @@
   }
 
   function returnFromPractice() {
-    if (attempt.reference) return WynnlingComparisons.formula(attempt.reference);
+    if (attempt.reference) {
+      const group = Object.keys(unit5GrammarGroups).find(id => unit5GrammarGroups[id].topics.includes(attempt.reference));
+      return WynnlingComparisons.formula(group);
+    }
     if (attempt.kind === 'mixed') return v23OpenUnit(unitIndex);
     return goSession(unitIndex, attempt.session);
   }
@@ -305,9 +321,8 @@
     unit = unitIndex;
     session = index;
     let deck = itemsFor(kind, index);
-    if (topic?.drills) deck = topic.drills.map(question => deck[question]);
-    if (kind !== 'listening') deck = shuffle(deck);
-    if (topic) deck = deck.slice(0, 5);
+    if (topic) deck = topic.drills.map(question => deck[question]);
+    else if (kind !== 'listening') deck = shuffle(deck);
     attempt = {deck, kind, session: index, reference, index: 0, answer: '', checked: false, correct: false, hints: {}};
     A.begin({
       restart: () => startPractice(kind, index, reference),
@@ -323,8 +338,8 @@
     grammarCards,
     inGrammarPractice() { return view === 'comparisonPractice' && Boolean(attempt?.reference); },
     formula(id) {
-      if (!Object.hasOwn(unit5Grammar, id)) return WynnlingData.unavailable();
-      referenceTopic = id;
+      if (!Object.hasOwn(unit5GrammarGroups, id)) return WynnlingData.unavailable();
+      referenceGroup = id;
       view = 'comparisonFormula';
       formulaReference();
       window.scrollTo(0, 0);
