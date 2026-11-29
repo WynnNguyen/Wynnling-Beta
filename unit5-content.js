@@ -22,7 +22,8 @@ const comparisonContent = (() => {
     ['question', 'câu hỏi', 'n'], ['class', 'lớp', 'n']
   ];
 
-  // Translation rows hold Vietnamese, English, lesson-bank hint keys, then optional accepted answers.
+  // Translation rows hold Vietnamese, English, lesson-bank hint keys, a formula key, and accepted alternatives.
+  // The bundled audio clips follow the translation row order within each session.
   const sessions = [
     {
       name: 'Comparatives',
@@ -43,16 +44,16 @@ const comparisonContent = (() => {
         ['This shirt is ___ (small) than that shirt.', 'smaller', 'short']
       ],
       translations: [
-        ['Cái túi này rẻ hơn cái túi kia.', 'This bag is cheaper than that bag.', ['bag', 'cheap'], ['This bag is cheaper than that one.']],
-        ['Chiếc áo khoác này đắt hơn chiếc áo khoác kia.', 'This jacket is more expensive than that jacket.', ['jacket', 'expensive'], ['This jacket is more expensive than that one.']],
-        ['Đôi giày đen thoải mái hơn đôi giày trắng.', 'The black shoes are more comfortable than the white shoes.', ['black', 'comfortable', 'white'], ['The black shoes are more comfortable than the white ones.']],
-        ['Phòng của tôi nhỏ hơn phòng của bạn.', 'My room is smaller than your room.', ['room', 'small'], ['My room is smaller than yours.']],
-        ['Bài kiểm tra này dễ hơn bài kiểm tra kia.', 'This test is easier than that test.', ['test', 'easy'], ['This test is easier than that one.']],
-        ['Xe đạp của bạn nhanh hơn xe đạp của tôi.', 'Your bike is faster than my bike.', ['bike', 'fast'], ['Xe đạp của bạn nhanh hơn xe của tôi.']],
-        ['Cửa hàng này lớn hơn cửa hàng kia.', 'This store is bigger than that one.', ['store', 'big'], ['Cửa hàng này to hơn cửa hàng kia.', 'Cửa hàng này lớn hơn cửa hàng đó.']],
-        ['Cái túi màu xanh dương nặng hơn cái túi màu đen.', 'The blue bag is heavier than the black bag.', ['blue', 'heavy', 'black'], ['Túi màu xanh dương nặng hơn túi màu đen.']],
-        ['Bài kiểm tra này khó hơn bài kiểm tra kia.', 'This test is more difficult than that one.', ['test', 'difficult'], ['Bài kiểm tra này khó hơn bài kia.']],
-        ['Chiếc áo sơ mi này đẹp hơn chiếc kia.', 'This shirt is more beautiful than that one.', ['shirt', 'beautiful'], ['Áo sơ mi này đẹp hơn áo kia.']]
+        ['Cái túi này rẻ hơn cái túi kia.', 'This bag is cheaper than that bag.', ['bag', 'cheap'], 'compShort', ['This bag is cheaper than that one.']],
+        ['Chiếc áo khoác này đắt hơn chiếc áo khoác kia.', 'This jacket is more expensive than that jacket.', ['jacket', 'expensive'], 'compLong', ['This jacket is more expensive than that one.']],
+        ['Đôi giày đen thoải mái hơn đôi giày trắng.', 'The black shoes are more comfortable than the white shoes.', ['black', 'comfortable', 'white'], 'compLong', ['The black shoes are more comfortable than the white ones.']],
+        ['Phòng của tôi nhỏ hơn phòng của bạn.', 'My room is smaller than your room.', ['room', 'small'], 'compShort', ['My room is smaller than yours.']],
+        ['Bài kiểm tra này dễ hơn bài kiểm tra kia.', 'This test is easier than that test.', ['test', 'easy'], 'compShort', ['This test is easier than that one.']],
+        ['Xe đạp của bạn nhanh hơn xe đạp của tôi.', 'Your bike is faster than my bike.', ['bike', 'fast'], 'compShort', ['Xe đạp của bạn nhanh hơn xe của tôi.']],
+        ['Cửa hàng này lớn hơn cửa hàng kia.', 'This store is bigger than that one.', ['store', 'big'], 'compShort', ['Cửa hàng này to hơn cửa hàng kia.', 'Cửa hàng này lớn hơn cửa hàng đó.']],
+        ['Cái túi màu xanh dương nặng hơn cái túi màu đen.', 'The blue bag is heavier than the black bag.', ['blue', 'heavy', 'black'], 'compShort', ['Túi màu xanh dương nặng hơn túi màu đen.']],
+        ['Bài kiểm tra này khó hơn bài kiểm tra kia.', 'This test is more difficult than that one.', ['test', 'difficult'], 'compLong', ['Bài kiểm tra này khó hơn bài kia.']],
+        ['Chiếc áo sơ mi này đẹp hơn chiếc kia.', 'This shirt is more beautiful than that one.', ['shirt', 'beautiful'], 'compLong', ['Áo sơ mi này đẹp hơn áo kia.']]
       ]
     },
     {
@@ -74,16 +75,16 @@ const comparisonContent = (() => {
         ['Which shirt is ___ (beautiful) in the store?', 'the most beautiful', 'long']
       ],
       translations: [
-        ['Đây là cái túi rẻ nhất trong cửa hàng.', 'This is the cheapest bag in the store.', ['cheap', 'bag', 'store'], ['This is the cheapest bag in the shop.']],
-        ['Đó là chiếc áo khoác đắt nhất trong ba chiếc.', 'That is the most expensive jacket of the three.', ['expensive', 'jacket'], ['That is the most expensive of the three jackets.']],
-        ['Đây là đôi giày thoải mái nhất trong cửa hàng.', 'These are the most comfortable shoes in the store.', ['comfortable', 'shoes', 'store'], ['These are the most comfortable shoes in the shop.']],
-        ['Đây là câu hỏi dễ nhất trong bài kiểm tra.', 'This is the easiest question on the test.', ['easy', 'question', 'test'], ['This is the easiest question in the test.']],
-        ['Chiếc xe đạp màu đỏ là chiếc tốt nhất trong cửa hàng.', 'The red bike is the best bike in the store.', ['red', 'good', 'bike'], ['The red bike is the best bike in the shop.', 'The red bike is the best in the store.']],
-        ['Đây là phòng nhỏ nhất trong cửa hàng.', 'This is the smallest room in the store.', ['small', 'room', 'store'], ['Đây là căn phòng nhỏ nhất trong cửa hàng.']],
-        ['Cái túi màu đen là cái nặng nhất trong ba cái.', 'The black bag is the heaviest of the three.', ['black', 'bag', 'heavy'], ['Túi màu đen nặng nhất trong ba cái.', 'Cái túi đen là cái nặng nhất trong ba cái.']],
-        ['Đây là câu hỏi khó nhất trong bài kiểm tra.', 'This is the most difficult question on the test.', ['difficult', 'question', 'test'], ['Đây là câu khó nhất trong bài kiểm tra.']],
-        ['Đôi giày màu xanh dương là đôi đẹp nhất trong cửa hàng.', 'The blue shoes are the most beautiful in the store.', ['blue', 'beautiful', 'store'], ['Đôi giày xanh dương đẹp nhất trong cửa hàng.']],
-        ['Đây là chiếc áo khoác sành điệu nhất trong cửa hàng.', 'This is the most stylish jacket in the store.', ['stylish', 'jacket', 'store'], ['Đây là áo khoác sành điệu nhất cửa hàng.']]
+        ['Đây là cái túi rẻ nhất trong cửa hàng.', 'This is the cheapest bag in the store.', ['cheap', 'bag', 'store'], 'superShort', ['This is the cheapest bag in the shop.']],
+        ['Đó là chiếc áo khoác đắt nhất trong ba chiếc.', 'That is the most expensive jacket of the three.', ['expensive', 'jacket'], 'superLong', ['That is the most expensive of the three jackets.']],
+        ['Đây là đôi giày thoải mái nhất trong cửa hàng.', 'These are the most comfortable shoes in the store.', ['comfortable', 'shoes', 'store'], 'superLong', ['These are the most comfortable shoes in the shop.']],
+        ['Đây là câu hỏi dễ nhất trong bài kiểm tra.', 'This is the easiest question on the test.', ['easy', 'question', 'test'], 'superShort', ['This is the easiest question in the test.']],
+        ['Chiếc xe đạp màu đỏ là chiếc tốt nhất trong cửa hàng.', 'The red bike is the best bike in the store.', ['red', 'good', 'bike'], 'superBest', ['The red bike is the best bike in the shop.', 'The red bike is the best in the store.']],
+        ['Đây là phòng nhỏ nhất trong cửa hàng.', 'This is the smallest room in the store.', ['small', 'room', 'store'], 'superShort', ['Đây là căn phòng nhỏ nhất trong cửa hàng.']],
+        ['Cái túi màu đen là cái nặng nhất trong ba cái.', 'The black bag is the heaviest of the three.', ['black', 'bag', 'heavy'], 'superShort', ['Túi màu đen nặng nhất trong ba cái.', 'Cái túi đen là cái nặng nhất trong ba cái.']],
+        ['Đây là câu hỏi khó nhất trong bài kiểm tra.', 'This is the most difficult question on the test.', ['difficult', 'question', 'test'], 'superLong', ['Đây là câu khó nhất trong bài kiểm tra.']],
+        ['Đôi giày màu xanh dương là đôi đẹp nhất trong cửa hàng.', 'The blue shoes are the most beautiful in the store.', ['blue', 'beautiful', 'store'], 'superLong', ['Đôi giày xanh dương đẹp nhất trong cửa hàng.']],
+        ['Đây là chiếc áo khoác sành điệu nhất trong cửa hàng.', 'This is the most stylish jacket in the store.', ['stylish', 'jacket', 'store'], 'superLong', ['Đây là áo khoác sành điệu nhất cửa hàng.']]
       ]
     },
     {
@@ -105,16 +106,16 @@ const comparisonContent = (() => {
         ['The gray jacket is ___ (cheap) of the three.', 'the cheapest', 'group']
       ],
       translations: [
-        ['Bạn thích chiếc áo khoác nào hơn?', 'Which jacket do you prefer?', ['jacket', 'prefer'], ['Which jacket do you like better?']],
-        ['Tôi thích đôi màu đen hơn.', 'I prefer the black ones.', ['black', 'prefer'], ['I like the black ones better.']],
-        ['Đôi giày này giá bao nhiêu?', 'How much are these shoes?', ['shoes', 'price'], ['How much do these shoes cost?']],
-        ['Chiếc áo sơ mi màu trắng rẻ hơn chiếc màu xanh dương.', 'The white shirt is cheaper than the blue one.', ['white', 'cheap', 'blue'], ['The white shirt is cheaper than the blue shirt.']],
-        ['Tôi thích chiếc màu đỏ nhất.', 'I like the red one best.', ['red', 'one'], ['I like the red one the most.']],
-        ['Tôi thích chiếc áo khoác màu xám hơn.', 'I prefer the gray jacket.', ['gray', 'jacket', 'prefer'], ['Tôi thích áo khoác màu xám hơn.', 'Tôi thích chiếc áo khoác xám hơn.']],
-        ['Chiếc áo sơ mi này có giá 25 đô la 99 xu.', 'This shirt costs twenty-five dollars and ninety-nine cents.', ['shirt', 'cost', 'cent'], ['Áo sơ mi này giá 25 đô la 99 xu.', 'Chiếc áo sơ mi này có giá 25,99 đô la.', 'Chiếc áo sơ mi này giá 25 đô 99 xu.']],
-        ['Những đôi màu trắng rẻ hơn những đôi màu đen.', 'The white ones are cheaper than the black ones.', ['white', 'cheap', 'black'], ['Các đôi màu trắng rẻ hơn các đôi màu đen.', 'Mấy đôi màu trắng rẻ hơn mấy đôi màu đen.']],
-        ['Chiếc áo khoác màu xám là chiếc rẻ nhất trong ba chiếc.', 'The gray jacket is the cheapest of the three.', ['gray', 'jacket', 'cheap'], ['Áo khoác màu xám rẻ nhất trong ba chiếc.', 'Chiếc áo khoác xám rẻ nhất trong ba chiếc.']],
-        ['Chiếc áo khoác màu đỏ giá bao nhiêu?', 'How much is the red jacket?', ['red', 'jacket', 'price'], ['Áo khoác màu đỏ giá bao nhiêu?', 'Chiếc áo khoác đỏ có giá bao nhiêu?']]
+        ['Bạn thích chiếc áo khoác nào hơn?', 'Which jacket do you prefer?', ['jacket', 'prefer'], 'choose', ['Which jacket do you like better?']],
+        ['Tôi thích đôi màu đen hơn.', 'I prefer the black ones.', ['black', 'prefer'], 'prefer', ['I like the black ones better.']],
+        ['Đôi giày này giá bao nhiêu?', 'How much are these shoes?', ['shoes', 'price'], 'priceAsk', ['How much do these shoes cost?']],
+        ['Chiếc áo sơ mi màu trắng rẻ hơn chiếc màu xanh dương.', 'The white shirt is cheaper than the blue one.', ['white', 'cheap', 'blue'], 'compShort', ['The white shirt is cheaper than the blue shirt.']],
+        ['Tôi thích chiếc màu đỏ nhất.', 'I like the red one best.', ['red', 'one'], 'likeBest', ['I like the red one the most.']],
+        ['Tôi thích chiếc áo khoác màu xám hơn.', 'I prefer the gray jacket.', ['gray', 'jacket', 'prefer'], 'prefer', ['Tôi thích áo khoác màu xám hơn.', 'Tôi thích chiếc áo khoác xám hơn.']],
+        ['Chiếc áo sơ mi này có giá 25 đô la 99 xu.', 'This shirt costs twenty-five dollars and ninety-nine cents.', ['shirt', 'cost', 'cent'], 'cost', ['Áo sơ mi này giá 25 đô la 99 xu.', 'Chiếc áo sơ mi này có giá 25,99 đô la.', 'Chiếc áo sơ mi này giá 25 đô 99 xu.']],
+        ['Những đôi màu trắng rẻ hơn những đôi màu đen.', 'The white ones are cheaper than the black ones.', ['white', 'cheap', 'black'], 'compShort', ['Các đôi màu trắng rẻ hơn các đôi màu đen.', 'Mấy đôi màu trắng rẻ hơn mấy đôi màu đen.']],
+        ['Chiếc áo khoác màu xám là chiếc rẻ nhất trong ba chiếc.', 'The gray jacket is the cheapest of the three.', ['gray', 'jacket', 'cheap'], 'superShort', ['Áo khoác màu xám rẻ nhất trong ba chiếc.', 'Chiếc áo khoác xám rẻ nhất trong ba chiếc.']],
+        ['Chiếc áo khoác màu đỏ giá bao nhiêu?', 'How much is the red jacket?', ['red', 'jacket', 'price'], 'priceAsk', ['Áo khoác màu đỏ giá bao nhiêu?', 'Chiếc áo khoác đỏ có giá bao nhiêu?']]
       ]
     }
   ];
@@ -169,5 +170,17 @@ const comparisonContent = (() => {
       ]
     }
   ];
-  return {sessions, rules, dialogues};
+  const translationFormulas = {
+    compShort: 'Subject + be + adjective-er + than + noun / pronoun',
+    compLong: 'Subject + be + more + adjective + than + noun / pronoun',
+    superShort: 'Subject + be + the + adjective-est (+ noun) + in / of + group',
+    superLong: 'Subject + be + the most + adjective (+ noun) + in / of + group',
+    superBest: 'Subject + be + the best (+ noun) + in / of + group',
+    choose: 'Which + noun + do + subject + prefer?',
+    prefer: 'Subject + prefer(s) + noun / the + adjective + one(s)',
+    priceAsk: 'How much + is / are + subject?',
+    likeBest: 'Subject + like(s) + noun / the + adjective + one(s) + best',
+    cost: 'Subject + cost(s) + number + dollars + and + number + cents'
+  };
+  return {sessions, rules, dialogues, translationFormulas};
 })();

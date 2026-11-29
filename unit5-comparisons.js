@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const {sessions, rules, dialogues} = comparisonContent;
+  const {sessions, rules, dialogues, translationFormulas} = comparisonContent;
   const unitIndex = units.length;
   const A = WynnlingAttempts;
   const e = escapeHtml;
@@ -146,9 +146,10 @@
     if (kind === 'grammar') return lesson.grammar.map(([prompt, model, rule, alternatives = []]) => ({
       prompt, model, rule, alternatives, kind
     }));
-    if (kind === 'translation') return lesson.translations.map(([vi, en, hints, alternatives = []], i) => ({
+    if (kind === 'translation') return lesson.translations.map(([vi, en, hints, formula, alternatives], i) => ({
       prompt: i < 5 ? vi : en, model: i < 5 ? en : vi, dir: i < 5 ? 'vi' : 'en',
-      hints: hints.map(word => lesson.words.find(([entry]) => entry === word)), alternatives, kind
+      hints: hints.map(word => lesson.words.find(([entry]) => entry === word)),
+      formula: translationFormulas[formula], clip: `${index + 1}-${String(i + 1).padStart(2, '0')}`, alternatives, kind
     }));
     if (kind === 'mixed') return sessions.flatMap((_, lessonIndex) => {
       const translations = itemsFor('translation', lessonIndex);
@@ -200,6 +201,29 @@
     </div>`;
   }
 
+  function translationHints(item) {
+    const open = attempt.hints;
+    const tools = [
+      ['formula', '▤', 'formula', 'hideFormula'],
+      ['words', '💡', 'wordHint', 'hideHints'],
+      ['audio', '♫', 'listen', 'hideListen']
+    ];
+    return `<div class="tools">${tools.map(([key, icon, show, hide]) =>
+      `<button type="button" class="btn outline small" aria-expanded="${Boolean(open[key])}" onclick="WynnlingComparisons.toggleHint('${key}')"><span aria-hidden="true">${icon}</span> ${t(open[key] ? hide : show)}</button>`).join('')}</div>
+      ${open.formula ? `<div class="hint" data-translation-hint="formula"><b>${t('grammar')}</b><p>${e(item.formula)}</p></div>` : ''}
+      ${open.words ? `<div class="hint" data-translation-hint="words"><b>${t('hintTitle')}</b><div class="words">
+        ${item.hints.map(([en, vi, pos]) => `<span class="word">${e(item.dir === 'vi' ? vi : en)} → <b>${e(item.dir === 'vi' ? en : vi)}</b> (${e(pos)})</span>`).join('')}
+      </div></div>` : ''}
+      ${open.audio ? `<div class="hint" data-translation-hint="audio"><b>${t('listen')}</b>
+        <p>${l('Listen to the English sentence.', 'Nghe câu tiếng Anh.')}</p>
+        <div class="actions">
+          <button type="button" class="btn secondary small" onclick="WynnlingComparisons.play(1)">▶ ${t('normal')}</button>
+          <button type="button" class="btn secondary small" onclick="WynnlingComparisons.play(0.75)">▶ ${t('slow')}</button>
+        </div><p id="comparisonAudioStatus" role="status"></p>
+      </div>` : ''}
+      ${(open.audio || attempt.checked) ? `<audio id="comparisonAudio" preload="none" src="audio/unit5/translation/${item.clip}.mp3" onerror="WynnlingComparisons.audioError()"></audio>` : ''}`;
+  }
+
   function returnFromPractice() {
     if (attempt.reference) return WynnlingComparisons.formula();
     if (attempt.kind === 'mixed') return v23OpenUnit(unitIndex);
@@ -222,20 +246,16 @@
     const inputId = 'comparisonAnswer';
     const answerClass = checked ? correct ? 'is-correct' : 'is-wrong' : '';
     const inputAttrs = `id="${inputId}" ${checked ? 'disabled' : ''} oninput="WynnlingComparisons.input(this.value)"`;
-    const placeholder = l('Type your answer', 'Nhập câu trả lời');
+    const placeholder = translation ? t('placeholder') : l('Type your answer', 'Nhập câu trả lời');
     const controls = item.options?.length ?
       `<div class="quiz-choice-grid">${item.options.map((option, i) => {
         const selected = answer === option;
         return `<button type="button" class="quiz-choice ${selected ? 'selected' : ''} ${selected ? answerClass : ''}" aria-pressed="${selected}" ${checked ? 'disabled' : ''} onclick="WynnlingComparisons.pick(${i})">${e(option)}</button>`;
       }).join('')}</div>` :
-      `<label for="${inputId}"><b>${l('Your answer', 'Câu trả lời của bạn')}</b></label>
+      `<label for="${inputId}"><b>${translation ? t('yourAnswer') : l('Your answer', 'Câu trả lời của bạn')}</b></label>
       ${translation ?
         `<textarea ${inputAttrs} class="answer ${answerClass}" placeholder="${placeholder}">${e(answer)}</textarea>` :
         `<input ${inputAttrs} type="text" ${item.cents === undefined ? '' : 'inputmode="decimal"'} class="short-answer ${answerClass}" autocomplete="off" placeholder="${placeholder}" value="${e(answer)}">`}`;
-    const hint = item.hints?.length ?
-      `<details class="comparison-disclosure comparison-hints"><summary>${l('Vocabulary hints', 'Gợi ý từ vựng')}</summary>
-        <div class="hint words">${item.hints.map(([en, vi, pos]) => `<span class="word">${e(item.dir === 'vi' ? vi : en)} → <b>${e(item.dir === 'vi' ? en : vi)}</b> (${e(pos)})</span>`).join('')}</div>
-      </details>` : '';
     const backLabel = reference ? l('Back to formulas', 'Về công thức') : kind === 'mixed' ? l('Back to Unit 5', 'Về Bài 5') : l('Back to session', 'Về buổi học');
     const eyebrow = kind === 'mixed' ? comparisonUnit.name : `${comparisonUnit.name} · ${comparisonUnit.sessions[session].name}`;
     shell(`<div class="practice comparison-practice">
@@ -244,7 +264,8 @@
       <div class="progress meter" role="progressbar" aria-label="${l('Exercise progress', 'Tiến độ bài tập')}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${completed}"><div style="width:${percentage}%"></div></div>
       <div class="card">
         <div class="prompt"><div class="eyebrow">${directions[item.kind]}</div><h2>${e(item.prompt)}</h2></div>
-        ${item.lines ? listeningAudio(item) : ''}${hint}
+        ${item.lines ? listeningAudio(item) : ''}
+        ${translation ? translationHints(item) : ''}
         <form onsubmit="event.preventDefault();WynnlingComparisons.check()">
           ${controls}
           <div class="check-next-row">
@@ -256,6 +277,9 @@
           <strong>${correct ? l('Correct!', 'Chính xác!') : l('Compare your answer with the model.', 'Hãy đối chiếu với đáp án mẫu.')}</strong>
           <p><b>${l('Model answer', 'Đáp án mẫu')}:</b> ${e(item.model)}</p>
           ${item.rule ? `<div class="explain">${e(rules[item.rule][l(1, 2)])}</div>` : ''}
+          ${translation ? `<div class="explain"><b>${t('grammar')}</b><div>${e(item.formula)}</div></div>
+            <div class="actions"><button type="button" class="btn secondary small" onclick="WynnlingComparisons.play(1)">▶ ${l('Hear the English sentence', 'Nghe câu tiếng Anh')}</button></div>
+            ${attempt.hints.audio ? '' : '<p id="comparisonAudioStatus" role="status"></p>'}` : ''}
         </div>` : ''}
         <div class="footer-actions"><button class="btn outline small" onclick="WynnlingComparisons.back()">← ${backLabel}</button></div>
       </div></div>`);
@@ -268,7 +292,7 @@
     let deck = itemsFor(kind, index);
     if (reference) deck = shuffle(deck).slice(0, 5);
     else if (kind !== 'listening') deck = shuffle(deck);
-    attempt = {deck, kind, session: index, reference, index: 0, answer: '', checked: false, correct: false};
+    attempt = {deck, kind, session: index, reference, index: 0, answer: '', checked: false, correct: false, hints: {}};
     A.begin({
       restart: () => startPractice(kind, index, reference),
       onComplete: reference ? undefined : saveAttempt,
@@ -283,6 +307,12 @@
     formula() { view = 'comparisonFormula'; formulaReference(); window.scrollTo(0, 0); },
     start: startPractice,
     back() { A.leave(returnFromPractice); },
+    toggleHint(key) {
+      if (attempt.deck[attempt.index].kind !== 'translation' || !['formula', 'words', 'audio'].includes(key)) return;
+      attempt.hints[key] = !attempt.hints[key];
+      showQuestion();
+      document.querySelector(`[onclick="WynnlingComparisons.toggleHint('${key}')"]`)?.focus();
+    },
     input(value) {
       if (attempt.checked) return;
       attempt.answer = value;
@@ -300,12 +330,16 @@
     },
     audioError() {
       const status = document.getElementById('comparisonAudioStatus');
-      if (status) status.textContent = l('Audio is unavailable. You can read the transcript.', 'Không phát được âm thanh. Bạn có thể đọc lời thoại.');
+      if (!status) return;
+      status.textContent = status.closest('.comparison-audio')
+        ? l('Audio is unavailable. You can read the transcript.', 'Không phát được âm thanh. Bạn có thể đọc lời thoại.')
+        : l('The English audio could not play. Try again.', 'Không phát được câu tiếng Anh. Hãy thử lại.');
     },
     play(rate) {
       const player = document.getElementById('comparisonAudio');
       if (!player) return;
-      document.getElementById('comparisonAudioStatus').textContent = '';
+      const status = document.getElementById('comparisonAudioStatus');
+      if (status) status.textContent = '';
       player.playbackRate = rate;
       player.currentTime = 0;
       player.play().catch(error => {
@@ -327,6 +361,7 @@
       attempt.index++;
       attempt.answer = '';
       attempt.checked = false;
+      attempt.hints = {};
       if (attempt.index === attempt.deck.length) return A.finish();
       showQuestion();
     }

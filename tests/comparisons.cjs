@@ -13,7 +13,23 @@ function exercise(runtime, kind, index, count, responses, reference = false) {
     seen.add(prompt);
     const answer = responses.get(prompt);
     assert.ok(answer, prompt);
-    if (answer.hints) for (const word of answer.hints) assert.ok(app.innerHTML.includes(word), prompt);
+    if (answer.hints) {
+      for (const key of ['formula', 'words', 'audio']) {
+        assert.ok(app.innerHTML.includes(`toggleHint('${key}')`), prompt);
+        assert.ok(!app.innerHTML.includes(`data-translation-hint="${key}"`), prompt);
+        C.toggleHint(key);
+        assert.ok(app.innerHTML.includes(`data-translation-hint="${key}"`), prompt);
+      }
+      assert.ok(app.innerHTML.includes(answer.formula), prompt);
+      assert.ok(app.innerHTML.includes(`src="audio/unit5/translation/${answer.clip}.mp3"`), prompt);
+      assert.ok(require('node:fs').statSync(require('node:path').join(__dirname, '..', 'audio', 'unit5', 'translation', answer.clip + '.mp3')).size > 1000);
+      assert.match(app.innerHTML, /play\(1\).*play\(0\.75\)/s);
+      for (const word of answer.hints) assert.ok(app.innerHTML.includes(word), prompt);
+      C.toggleHint('formula');
+      assert.doesNotMatch(app.innerHTML, /data-translation-hint="formula"/);
+    } else {
+      assert.doesNotMatch(app.innerHTML, /toggleHint\(/);
+    }
     if (kind === 'listening') {
       const clip = app.innerHTML.match(/src="(audio\/unit5\/shopping-[1-3]\.mp3)"/);
       assert.ok(clip, prompt);
@@ -36,7 +52,7 @@ function exercise(runtime, kind, index, count, responses, reference = false) {
 for (const language of ['en', 'vi']) {
   const runtime = createRuntime();
   const {app, ctx, run, storage} = runtime;
-  const {sessions, dialogues, rules} = run('comparisonContent');
+  const {sessions, dialogues, rules, translationFormulas} = run('comparisonContent');
   run(`toggleLanguage('${language}');navigate('curriculum')`);
   assert.match(app.innerHTML, /v23OpenUnit\(4\)/);
   ctx.v23OpenUnit(4);
@@ -63,10 +79,12 @@ for (const language of ['en', 'vi']) {
       const reject = model.startsWith('the ') ? model.slice(4) : `more ${model}`;
       return [prompt, {response: model, reject, accept: alternatives?.[0]}];
     }));
-    const translation = new Map(data.translations.map(([vi, en, hints, alternatives], i) => {
+    const translation = new Map(data.translations.map(([vi, en, hints, formula, alternatives], i) => {
       assert.ok(hints.length >= 2);
       for (const hint of hints) assert.ok(data.words.some(([word]) => word === hint), hint);
-      return [i < 5 ? vi : en, {response: alternatives?.[0] || (i < 5 ? en : vi), hints}];
+      assert.ok(translationFormulas[formula], en);
+      const clip = `${index + 1}-${String(i + 1).padStart(2, '0')}`;
+      return [i < 5 ? vi : en, {response: alternatives[0], hints, formula: translationFormulas[formula], clip}];
     }));
     exercise(runtime, 'grammar', index, 12, grammar);
     exercise(runtime, 'translation', index, 10, translation);
