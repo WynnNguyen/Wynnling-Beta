@@ -245,7 +245,7 @@ const comparisonContent = (() => {
     priceAsk: 'How much + is / are + subject?',
     likeBest: 'Subject + like(s) + noun / the + adjective + one(s) + best',
     cost: 'Subject + cost(s) + number + dollars + and + number + cents',
-    hasTo: 'Singular subject + has to + base verb',
+    hasTo: 'Third-person singular subject + has to + base verb',
     askNeed: 'Do / Does + subject + need to + base verb?',
     wantAction: 'Subject + want(s) to + base verb',
     politeWish: 'Subject + would like to + base verb',
@@ -254,7 +254,7 @@ const comparisonContent = (() => {
     noNeedTo: 'Subject + do / does not + need to + base verb',
     noWantTo: 'Subject + do / does not + want to + base verb',
     politeInvite: 'Would + subject + like to + base verb?',
-    needsTo: 'He / She / It + needs to + base verb'
+    needsTo: 'Third-person singular subject + needs to + base verb'
   };
   return {sessions, rules, dialogues, translationFormulas};
 })();
