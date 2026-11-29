@@ -6,6 +6,7 @@ function exercise(runtime, kind, index, count, responses, reference = false) {
   const C = ctx.WynnlingComparisons;
   C.start(kind, index, reference);
   const seen = new Set();
+  assert.match(app.innerHTML, /role="progressbar"[^>]+aria-valuenow="0"/);
   for (let i = 0; i < count; i++) {
     const prompt = app.innerHTML.match(/<h2>([^<]+)<\/h2>/)[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'");
     assert.ok(!seen.has(prompt), prompt);
@@ -21,6 +22,7 @@ function exercise(runtime, kind, index, count, responses, reference = false) {
     C.input(answer.response);
     C.check();
     C.check();
+    assert.match(app.innerHTML, new RegExp('aria-valuenow="' + (i + 1) + '"'));
     const record = ctx.WynnlingAttempts.state().records.get(i);
     assert.equal(record.correct, answer.correct ?? true, prompt);
     if (answer.reject) assert.equal(record.validate(answer.reject), false, prompt);
@@ -40,11 +42,13 @@ for (const language of ['en', 'vi']) {
   ctx.v23OpenUnit(4);
   assert.match(app.innerHTML, language === 'vi' ? /So sánh hơn và so sánh nhất/ : /Comparatives &amp; Superlatives/);
   assert.match(app.innerHTML, /goSession\(4,2\)/);
+  assert.equal((app.innerHTML.match(/class="session-lesson"/g) || []).length, 4);
   const mixed = new Map();
 
   for (const [index, data] of sessions.entries()) {
     ctx.goSession(4, index);
     assert.match(app.innerHTML, /navigate\('vocab'\)/);
+    assert.equal((app.innerHTML.match(/class="path-step"/g) || []).length, index === 2 ? 6 : 5);
     run("navigate('vocab')");
     assert.match(app.innerHTML, /comfortable/);
     if (index === 2) assert.match(app.innerHTML, language === 'vi' ? /Đại từ/ : /Pronouns/);
@@ -70,13 +74,17 @@ for (const language of ['en', 'vi']) {
   }
 
   exercise(runtime, 'mixed', 0, 12, mixed);
-  ctx.v23OpenUnit(4);
+  ctx.WynnlingAttempts.lessons();
+  assert.equal(run('view'), 'unitDetail');
   assert.match(app.innerHTML, /100%/);
   run("navigate('grammarTopics')");
   assert.match(app.innerHTML, /WynnlingComparisons.formula\(\)/);
   ctx.WynnlingComparisons.formula();
   assert.match(app.innerHTML, /more cheaper/);
   assert.match(app.innerHTML, /start\('grammar',0,true\)/);
+  exercise(runtime, 'grammar', 0, 5, mixed, true);
+  ctx.WynnlingAttempts.lessons();
+  assert.equal(run('view'), 'comparisonFormula');
 
   const listening = new Map(dialogues.flatMap(({questions}) => questions.map(([prompt, model, options]) => {
     if (options) return [prompt, {response: model, reject: options[0]}];
@@ -96,6 +104,9 @@ for (const language of ['en', 'vi']) {
   assert.match(app.innerHTML, /1\/1/);
   ctx.WynnlingAttempts.results();
   assert.match(app.innerHTML, /11\/12/);
+  ctx.WynnlingAttempts.lessons();
+  assert.equal(run('view'), 'comparisonHub');
+  assert.match(app.innerHTML, /92%/);
 
   const restored = createRuntime({storage: Object.fromEntries(storage)});
   restored.ctx.goSession(4, 2);

@@ -33,14 +33,15 @@ function confirmAction(kind,action){
  document.body.append(dialog);dialog.querySelector('[data-cancel]').onclick=()=>{pending=null;dialog.close();dialog.remove()};dialog.querySelector('[data-confirm]').onclick=()=>{const fn=pending;pending=null;active=null;dialog.close();dialog.remove();fn()};dialog.addEventListener('cancel',()=>{pending=null;dialog.remove()});dialog.showModal();
 }
 function unfinished(){return active&&!active.complete;}
+function openLessons(){view='curriculum';render();}
 window.WynnlingAttempts={begin,record,finish:result,results:result,unfinished,
  review(){if(!active)return;const rows=[...active.records.values()].filter(r=>!r.correct);if(!rows.length)return result();review={rows,index:0,input:'',checked:false,correct:0};showReview()},
  input(x){if(!review.checked)review.input=x},pick(x){if(!review.checked){review.input=x;showReview()}},
  check(){if(review.checked||!review.input.trim())return;review.ok=!!review.rows[review.index].validate(review.input);review.checked=true;if(review.ok)review.correct++;showReview()},
  next(){if(!review.checked)return;review.index++;review.input='';review.checked=false;showReview()},
  restart(){const fn=active?.restart;if(fn)confirmAction('restart',fn)},
- lessons(){active=null;view='curriculum';render()},
- leave(fn){if(unfinished())confirmAction('leave',()=>{view='curriculum';render()});else{active=null;fn()}},
+ lessons(){const back=active?.onReturn||openLessons;active=null;back()},
+ leave(fn=openLessons){if(unfinished())confirmAction('leave',fn);else{active=null;fn()}},
  cancel(){active=null;review=null;pending=null},state:()=>active,render(){if(view==='v22Results')result();else showReview()}
 };
 window.addEventListener('beforeunload',ev=>{if(unfinished()){ev.preventDefault();ev.returnValue=''}});
@@ -49,7 +50,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||!unfinished()||b.closest('dialog'))return;
  const code=b.getAttribute('onclick')||'';
  if(/navigate\(|goSession\(|psOpen\(|v22Hub\(|v22All\(|v23AllUnits\(|v23OpenUnit\(|openNextLesson\(|setTense\(|practiseRelatedGrammar\(/.test(code)){
- ev.preventDefault();ev.stopImmediatePropagation();window.WynnlingAttempts.leave(()=>{});
+ ev.preventDefault();ev.stopImmediatePropagation();window.WynnlingAttempts.leave();
  }
 },true);
 })();

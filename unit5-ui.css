@@ -1,0 +1,21 @@
+@media (min-width: 801px) {
+  .learning-path.five-stages.comparison-shopping-path {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.comparison-disclosure > summary {
+  color: #365b8d;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.comparison-disclosure[open] > summary { margin-bottom: 10px; }
+.comparison-hints { margin-bottom: 16px; }
+.comparison-hints .hint { margin: 0; }
+.comparison-practice .short-answer { max-width: 100%; margin-top: 8px; }
+.comparison-audio { padding: clamp(12px, 3vw, 20px); }
+.comparison-audio .actions { justify-content: flex-start; }
+.comparison-audio audio { display: block; width: 100%; max-width: 28rem; margin: 12px 0; }
+.comparison-audio #comparisonAudioStatus:empty { margin: 0; }
+.comparison-audio .comparison-disclosure p:last-child { margin-bottom: 0; }
