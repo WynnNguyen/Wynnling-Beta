@@ -13,6 +13,11 @@ function exercise(runtime, kind, index, count, responses, reference = false) {
     const answer = responses.get(prompt);
     assert.ok(answer, prompt);
     if (answer.hints) for (const word of answer.hints) assert.ok(app.innerHTML.includes(word), prompt);
+    if (kind === 'listening') {
+      const clip = app.innerHTML.match(/src="(audio\/unit5\/shopping-[1-3]\.mp3)"/);
+      assert.ok(clip, prompt);
+      assert.ok(require('node:fs').statSync(require('node:path').join(__dirname, '..', clip[1])).size > 10000);
+    }
     C.input(answer.response);
     C.check();
     C.check();
@@ -84,7 +89,7 @@ for (const language of ['en', 'vi']) {
   exercise(runtime, 'listening', 2, 12, listening);
   assert.match(app.innerHTML, /11\/12/);
   ctx.WynnlingAttempts.review();
-  assert.match(app.innerHTML, /WynnlingComparisons.play\(0,0.93\)/);
+  assert.match(app.innerHTML, /shopping-1\.mp3/);
   ctx.WynnlingAttempts.input('$38.20');
   ctx.WynnlingAttempts.check();
   ctx.WynnlingAttempts.next();

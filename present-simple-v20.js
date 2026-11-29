@@ -49,13 +49,12 @@ window.wynnlingVoiceUI=function(){
  const preview=language==="vi"?"Nghe thử":"Preview voice";
  return '<div class="wynnling-voice-control" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><label for="wynnling-voice-picker" style="font-size:.9rem">'+lbl+'</label><select id="wynnling-voice-picker" style="max-width:100%;flex:1 1 170px;border:1px solid #cddaf2;border-radius:10px;padding:8px" onchange="window.wynnlingSetVoice(this.value)">'+items+'</select><button class="btn outline small" onclick="window.wynnlingSpeak(\'My sister always eats breakfast at seven.\',1)">'+preview+'</button></div>';
 };
-window.wynnlingSpeak=function(text,rate=1,onError){
+window.wynnlingSpeak=function(text,rate=1){
  if(!("speechSynthesis" in window)){alert(language==="vi"?"Trình duyệt này không hỗ trợ phát âm thanh.":"Audio playback is not available in this browser.");return}
  const synth=window.speechSynthesis;
  synth.cancel();
  const utterance=new SpeechSynthesisUtterance(String(text));
  utterance.lang="en-US";utterance.rate=rate;utterance.pitch=1;
- if(onError)utterance.onerror=event=>{if(!["canceled","interrupted"].includes(event.error))onError(event)};
  const voice=selectVoice();
  if(voice) {utterance.voice=voice;utterance.lang=voice.lang}
  synth.speak(utterance);

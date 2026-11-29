@@ -147,9 +147,13 @@
   function listeningAudio({dialogue}) {
     const {lines} = dialogues[dialogue];
     return `<div class="actions">
-      <button type="button" class="btn outline" onclick="WynnlingComparisons.play(${dialogue},0.93)">${l('Play dialogue', 'Phát đoạn hội thoại')}</button>
-      <button type="button" class="btn outline" onclick="WynnlingComparisons.play(${dialogue},0.82)">${l('Play more slowly', 'Phát chậm hơn')}</button>
-    </div><p id="comparisonAudioStatus" role="status"></p>
+      <button type="button" class="btn outline" onclick="WynnlingComparisons.play(1)">${l('Play dialogue', 'Phát đoạn hội thoại')}</button>
+      <button type="button" class="btn outline" onclick="WynnlingComparisons.play(0.85)">${l('Play more slowly', 'Phát chậm hơn')}</button>
+    </div>
+    <audio id="comparisonAudio" controls preload="none" style="width:100%;max-width:28rem"
+      aria-label="${l('Shopping dialogue', 'Đoạn hội thoại mua sắm')}"
+      src="audio/unit5/shopping-${dialogue + 1}.mp3" onerror="WynnlingComparisons.audioError()"></audio>
+    <p id="comparisonAudioStatus" role="status"></p>
     <details><summary>${l('Read transcript', 'Đọc lời thoại')}</summary>${lines.map(([speaker, line]) => `<p><b>${e(speaker)}</b> · ${e(line)}</p>`).join('')}</details>`;
   }
 
@@ -217,15 +221,19 @@
         button.setAttribute('aria-pressed', String(i === index));
       });
     },
-    play(dialogue, rate) {
-      const clip = dialogues[dialogue];
+    audioError() {
       const status = document.getElementById('comparisonAudioStatus');
-      const unavailable = () => {
-        if (status) status.textContent = l('Audio is unavailable. You can read the transcript.', 'Không phát được âm thanh. Bạn có thể đọc lời thoại.');
-      };
-      if (!clip || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return unavailable();
-      if (status) status.textContent = '';
-      wynnlingSpeak(clip.lines.map(([, line]) => line).join(' '), rate, unavailable);
+      if (status) status.textContent = l('Audio is unavailable. You can read the transcript.', 'Không phát được âm thanh. Bạn có thể đọc lời thoại.');
+    },
+    play(rate) {
+      const player = document.getElementById('comparisonAudio');
+      if (!player) return;
+      document.getElementById('comparisonAudioStatus').textContent = '';
+      player.playbackRate = rate;
+      player.currentTime = 0;
+      player.play().catch(error => {
+        if (error.name !== 'AbortError' && player.isConnected) WynnlingComparisons.audioError();
+      });
     },
     check() {
       if (attempt.checked || !attempt.answer.trim()) return;
@@ -239,7 +247,6 @@
     },
     next() {
       if (!attempt.checked) return;
-      if (attempt.kind === 'listening') window.speechSynthesis?.cancel?.();
       attempt.index++;
       attempt.answer = '';
       attempt.checked = false;
@@ -248,6 +255,11 @@
     }
   };
 
+  const previousShell = shell;
+  shell = function (html) {
+    document.getElementById('comparisonAudio')?.pause();
+    return previousShell(html);
+  };
   const previousRender = render;
   render = function () {
     if (view === 'comparisonHub') return lessonHub();
