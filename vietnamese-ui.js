@@ -8,13 +8,13 @@ const names=[
   ['Hoạt động đang diễn ra','Thể thao và vận động','Nhà cửa và việc nhà','Học tập và công việc','Đi lại trong thành phố'],
   ['Kế hoạch cho ngày mai','Lời hứa và sự giúp đỡ','Lời mời và quyết định','Hỏi thông tin về tương lai','Dự đoán và hy vọng'],
   ['Số đếm và số thứ tự','Thứ, tháng và ngày','Cách đọc giờ','Tiền và giá cả','Luyện tập tổng hợp'],
-  ['So sánh hơn','So sánh nhất','Mua sắm và sở thích']
+  ['So sánh hơn','So sánh nhất','Mua sắm và sở thích','Nghĩa vụ, nhu cầu và mong muốn']
  ]
 ];
 const originals=units.map(u=>({name:u.name,sub:u.sub,sessions:u.sessions.map(s=>({name:s.name,focus:s.focus}))}));
 function localize(){
  const vi=language==='vi';
- units.forEach((u,i)=>{u.name=vi?names[0][i]:originals[i].name;u.sub=vi?['Thói quen và sinh hoạt hằng ngày','Hành động đang diễn ra và tình huống tạm thời','Dự đoán, lời hứa, lời mời và quyết định','Số đếm, ngày tháng, giờ giấc và giá cả','So sánh các món đồ, nói về sở thích và luyện nghe giá tiền.'][i]:originals[i].sub;
+ units.forEach((u,i)=>{u.name=vi?names[0][i]:originals[i].name;u.sub=vi?['Thói quen và sinh hoạt hằng ngày','Hành động đang diễn ra và tình huống tạm thời','Dự đoán, lời hứa, lời mời và quyết định','Số đếm, ngày tháng, giờ giấc và giá cả','So sánh các món đồ, luyện nghe giá tiền và nói về nghĩa vụ, nhu cầu, mong muốn.'][i]:originals[i].sub;
  u.sessions.forEach((s,j)=>{s.name=vi?names[1][i][j]:originals[i].sessions[j].name;
  if(i===1)s.focus=vi?['Khẳng định · be + V-ing','Phủ định · be + not + V-ing','Câu hỏi có/không · be + S + V-ing','Câu hỏi với từ để hỏi','Ôn tập thì hiện tại tiếp diễn'][j]:originals[i].sessions[j].focus;
  if(i===2)s.focus=vi?['Khẳng định · will + V₀','Phủ định · will not + V₀','Câu hỏi có/không · Will + S + V₀','Câu hỏi với từ để hỏi · WH + will','Ôn tập thì tương lai đơn'][j]:originals[i].sessions[j].focus;

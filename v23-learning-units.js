@@ -8,7 +8,7 @@ const names=[
  ["Present Continuous","Thì hiện tại tiếp diễn","🏃","5 sessions · Vocabulary · Grammar · Translation","5 buổi · Từ vựng · Ngữ pháp · Dịch câu"],
  ["Future Simple","Thì tương lai đơn","📅","5 sessions · Vocabulary · Grammar · Translation","5 buổi · Từ vựng · Ngữ pháp · Dịch câu"],
  ["Numbers, Dates & Time","Số đếm, ngày tháng và giờ giấc","🔢","5 sessions · Learn · Match · Practise · Listen","5 buổi · Học · Nối cặp · Luyện tập · Nghe"],
- ["Comparatives & Superlatives","So sánh hơn và so sánh nhất","🛍️","3 sessions · Vocabulary · Grammar · Translation · Listening","3 buổi · Từ vựng · Ngữ pháp · Dịch câu · Nghe"]
+ ["Comparatives & Superlatives","So sánh hơn và so sánh nhất","🛍️","4 sessions · Vocabulary · Grammar · Translation · Listening","4 buổi · Từ vựng · Ngữ pháp · Dịch câu · Nghe"]
 ];
 function unitDirectory(){
  shell('<section class="v23-directory"><div class="eyebrow">'+(E()?"LỘ TRÌNH HỌC · A1–A2":"LEARNING PATH · A1–A2")+'</div><h1>'+(E()?"Các bài học":"Learning Units")+'</h1><p class="v23-intro">'+(E()?"Chọn một bài học để xem các buổi học và bắt đầu luyện tập.":"Choose a unit to explore its sessions, learn the rules, and practise.")+'</p><div class="v23-unit-grid">'+names.map((u,i)=>'<button type="button" class="v23-unit-card" onclick="v23OpenUnit('+i+')"><div class="v23-unit-top"><span class="v23-unit-badge">'+(E()?"BÀI":"UNIT")+' '+String(i+1).padStart(2,"0")+'</span></div><h2>'+esc(E()?u[1]:u[0])+'</h2><p class="v23-unit-vn">'+esc(E()?u[0]:u[1])+'</p><div class="v23-unit-foot"><span>'+esc(E()?u[4]:u[3])+'</span><span class="v23-unit-arrow">→</span></div></button>').join("")+'</div></section>');

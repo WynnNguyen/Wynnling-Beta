@@ -57,8 +57,9 @@ for (const language of ['en', 'vi']) {
   assert.match(app.innerHTML, /v23OpenUnit\(4\)/);
   ctx.v23OpenUnit(4);
   assert.match(app.innerHTML, language === 'vi' ? /So sánh hơn và so sánh nhất/ : /Comparatives &amp; Superlatives/);
-  assert.match(app.innerHTML, /goSession\(4,2\)/);
-  assert.equal((app.innerHTML.match(/class="session-lesson"/g) || []).length, 4);
+  assert.match(app.innerHTML, /goSession\(4,3\)/);
+  assert.match(app.innerHTML, /16 (?:questions|câu)/);
+  assert.equal((app.innerHTML.match(/class="session-lesson"/g) || []).length, 5);
   const mixed = new Map();
 
   for (const [index, data] of sessions.entries()) {
@@ -66,7 +67,10 @@ for (const language of ['en', 'vi']) {
     assert.match(app.innerHTML, /navigate\('vocab'\)/);
     assert.equal((app.innerHTML.match(/class="path-step"/g) || []).length, index === 2 ? 6 : 5);
     run("navigate('vocab')");
-    assert.match(app.innerHTML, /comfortable/);
+    assert.match(app.innerHTML, index === 3 ? /would like to/ : /comfortable/);
+    if (index === 3) {
+      for (const word of ['department store', 'cashier', 'salesperson', 'scarf', 'gloves']) assert.ok(app.innerHTML.includes(word), word);
+    }
     if (index === 2) assert.match(app.innerHTML, language === 'vi' ? /Đại từ/ : /Pronouns/);
     ctx.startMatch(4, index);
     assert.match(app.innerHTML, /match-choice/);
@@ -76,7 +80,7 @@ for (const language of ['en', 'vi']) {
 
     const grammar = new Map(data.grammar.map(([prompt, model, rule, alternatives]) => {
       assert.ok(rules[rule], prompt);
-      const reject = model.startsWith('the ') ? model.slice(4) : `more ${model}`;
+      const reject = rule === 'noObligation' ? 'mustn’t' : model.startsWith('the ') ? model.slice(4) : `more ${model}`;
       return [prompt, {response: model, reject, accept: alternatives?.[0]}];
     }));
     const translation = new Map(data.translations.map(([vi, en, hints, formula, alternatives], i) => {
@@ -84,14 +88,16 @@ for (const language of ['en', 'vi']) {
       for (const hint of hints) assert.ok(data.words.some(([word]) => word === hint), hint);
       assert.ok(translationFormulas[formula], en);
       const clip = `${index + 1}-${String(i + 1).padStart(2, '0')}`;
-      return [i < 5 ? vi : en, {response: alternatives[0], hints, formula: translationFormulas[formula], clip}];
+      const response = formula === 'politeWish' ? en.replace('I would', 'I’d') : alternatives[0];
+      return [i < 5 ? vi : en, {response, hints, formula: translationFormulas[formula], clip}];
     }));
-    exercise(runtime, 'grammar', index, 12, grammar);
+    exercise(runtime, 'grammar', index, data.grammar.length, grammar);
     exercise(runtime, 'translation', index, 10, translation);
     for (const [prompt, answer] of [...grammar, ...translation]) mixed.set(prompt, answer);
   }
 
-  exercise(runtime, 'mixed', 0, 12, mixed);
+  exercise(runtime, 'mixed', 0, 16, mixed);
+  assert.equal([...ctx.WynnlingAttempts.state().records.values()].filter(record => record.item.clip?.startsWith('4-')).length, 2);
   ctx.WynnlingAttempts.lessons();
   assert.equal(run('view'), 'unitDetail');
   assert.match(app.innerHTML, /100%/);
@@ -99,6 +105,7 @@ for (const language of ['en', 'vi']) {
   assert.match(app.innerHTML, /WynnlingComparisons.formula\(\)/);
   ctx.WynnlingComparisons.formula();
   assert.match(app.innerHTML, /more cheaper/);
+  assert.match(app.innerHTML, /mustn’t/);
   assert.match(app.innerHTML, /start\('grammar',0,true\)/);
   exercise(runtime, 'grammar', 0, 5, mixed, true);
   ctx.WynnlingAttempts.lessons();
@@ -129,6 +136,6 @@ for (const language of ['en', 'vi']) {
   const restored = createRuntime({storage: Object.fromEntries(storage)});
   restored.ctx.goSession(4, 2);
   assert.match(restored.app.innerHTML, /92%/);
-  assert.equal(restored.run('courseProgress().finished'), 3);
+  assert.equal(restored.run('courseProgress().finished'), 4);
 }
-console.log('Unit 5 passed: both languages, all lesson routes, 36 grammar and 30 translation items, curated hints, assessment, listening prices, mistake review and persisted progress.');
+console.log('Unit 5 passed: both languages, all lesson routes, 56 grammar and 40 translation items, curated hints, assessment, listening prices, mistake review and persisted progress.');

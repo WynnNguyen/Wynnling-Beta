@@ -117,6 +117,62 @@ const comparisonContent = (() => {
         ['Chiếc áo khoác màu xám là chiếc rẻ nhất trong ba chiếc.', 'The gray jacket is the cheapest of the three.', ['gray', 'jacket', 'cheap'], 'superShort', ['Áo khoác màu xám rẻ nhất trong ba chiếc.', 'Chiếc áo khoác xám rẻ nhất trong ba chiếc.']],
         ['Chiếc áo khoác màu đỏ giá bao nhiêu?', 'How much is the red jacket?', ['red', 'jacket', 'price'], 'priceAsk', ['Áo khoác màu đỏ giá bao nhiêu?', 'Chiếc áo khoác đỏ có giá bao nhiêu?']]
       ]
+    },
+    {
+      name: 'Obligations, Needs & Wishes',
+      focus: ['Talk about obligations, needs, and wishes in work and shopping situations.', 'Nói về việc phải làm, cần làm và mong muốn trong tình huống đi làm hoặc mua sắm.'],
+      words: [
+        ['have to', 'phải (do quy định hoặc yêu cầu)', 'phr'], ['need to', 'cần (để đạt mục đích)', 'phr'],
+        ['want to', 'muốn', 'phr'], ['would like to', 'muốn (cách nói lịch sự)', 'phr'],
+        // Work and shopping vocabulary from Interchange Level 1, 4th ed., Units 2–3.
+        ['cashier', 'nhân viên thu ngân', 'n'], ['salesperson', 'nhân viên bán hàng', 'n'],
+        ['receptionist', 'nhân viên lễ tân', 'n'], ['customer', 'khách hàng', 'n'],
+        ['department store', 'cửa hàng bách hóa', 'n'], ['restaurant', 'nhà hàng', 'n'],
+        ['part-time job', 'việc làm bán thời gian', 'n'], ['clothes', 'quần áo', 'n'],
+        ['scarf', 'khăn quàng', 'n'], ['gloves', 'găng tay', 'n'],
+        ['sell', 'bán', 'v'], ['help', 'giúp đỡ', 'v'],
+        ['leave', 'rời đi', 'v'], ['pay', 'trả tiền', 'v'], ['bring', 'mang theo', 'v'],
+        ['wear', 'mặc', 'v'], ['work', 'làm việc', 'v'], ['buy', 'mua', 'v'],
+        ['call', 'gọi điện', 'v'], ['study', 'học', 'v'], ['rest', 'nghỉ ngơi', 'v'],
+        ['visit', 'đến thăm', 'v'], ['try on', 'thử đồ', 'phr'], ['wait', 'chờ', 'v'],
+        ['uniform', 'đồng phục', 'n'], ['ticket', 'vé', 'n'], ['jacket', 'áo khoác', 'n'],
+        ['friend', 'bạn bè', 'n'], ['today', 'hôm nay', 'adv'], ['tomorrow', 'ngày mai', 'adv'],
+        ['now', 'bây giờ', 'adv'], ['at night', 'vào ban đêm', 'phr']
+      ],
+      grammar: [
+        ['Cashiers ___ (have to) wear a uniform.', 'have to', 'haveTo'],
+        ['The salesperson ___ (have to) help the customer.', 'has to', 'haveTo'],
+        ['Does he ___ (have to) pay now?', 'have to', 'doSupport'],
+        ['Payment is optional. You ___ pay now. (don’t have to / mustn’t)', "don't have to", 'noObligation'],
+        ['I ___ (need to) rest today.', 'need to', 'needTo'],
+        ['He ___ (need to) buy gloves for work.', 'needs to', 'needTo'],
+        ['___ she need to leave now? (Do / Does)', 'Does', 'doSupport'],
+        ['We already have a ticket. We ___ buy one. (need to, negative)', "don't need to", 'needTo'],
+        ['They ___ (want to) work at a department store.', 'want to', 'wantTo'],
+        ['She ___ (want to) try on the scarf.', 'wants to', 'wantTo'],
+        ['Do you ___ (want to) study now?', 'want to', 'doSupport'],
+        ['He ___ work at night. (want to, negative)', "doesn't want to", 'doSupport'],
+        ['I ___ (would like to) try on this jacket, please.', 'would like to', 'wouldLikeTo'],
+        ['Polite offer: ___ you like to try on these gloves? (Do / Would)', 'Would', 'wouldQuestion'],
+        ['She would like ___ a friend tomorrow. (visit / to visit / visiting)', 'to visit', 'wouldLikeTo'],
+        ['I ___ work at night. (would like to, negative)', 'would not like to', 'wouldQuestion', ["wouldn't like to"]],
+        ['Store rule: Salespeople ___ wear a uniform. (have to / want to)', 'have to', 'haveTo'],
+        ['To sell these clothes, we ___ know the prices. (need to / would like to)', 'need to', 'needTo'],
+        ['Nobody is asking me to work. I ___ get a part-time job because I enjoy helping customers. (have to / want to)', 'want to', 'wantTo'],
+        ['At the store, ask politely: I ___ try on this scarf, please. (want to / would like to)', 'would like to', 'wouldLikeTo']
+      ],
+      translations: [
+        ['Nhân viên thu ngân phải mặc đồng phục.', 'The cashier has to wear a uniform.', ['cashier', 'wear', 'uniform'], 'hasTo', ['The cashier has to wear the uniform.']],
+        ['Bạn có cần mua găng tay không?', 'Do you need to buy gloves?', ['buy', 'gloves'], 'askNeed', ['Do you need to buy some gloves?']],
+        ['Tôi muốn làm việc ở một cửa hàng bách hóa.', 'I want to work at a department store.', ['work', 'department store'], 'wantAction', ['I want to work in a department store.']],
+        ['Tôi muốn thử chiếc khăn quàng này, làm ơn. (Dùng cách nói lịch sự.)', 'I would like to try on this scarf, please.', ['try on', 'scarf'], 'politeWish', ["I'd like to try this scarf on, please."]],
+        ['Bạn không phải trả tiền ngay bây giờ.', "You don't have to pay now.", ['pay', 'now'], 'noHaveTo', ['You do not have to pay right now.']],
+        ['Does the salesperson have to help this customer?', 'Nhân viên bán hàng có phải giúp khách hàng này không?', ['salesperson', 'help', 'customer'], 'askHaveTo', ['Người bán hàng có phải giúp vị khách này không?', 'Nhân viên bán hàng có phải giúp đỡ khách hàng này không?']],
+        ["We don’t need to buy clothes today.", 'Hôm nay chúng ta không cần mua quần áo.', ['buy', 'clothes', 'today'], 'noNeedTo', ['Chúng ta không cần mua quần áo hôm nay.', 'Chúng tôi không cần mua quần áo hôm nay.']],
+        ["She doesn't want to work in a restaurant.", 'Cô ấy không muốn làm việc ở nhà hàng.', ['work', 'restaurant'], 'noWantTo', ['Cô ấy không muốn làm việc trong nhà hàng.', 'Cô ấy không muốn làm ở nhà hàng.']],
+        ['Would you like to try on these gloves?', 'Bạn có muốn thử đôi găng tay này không?', ['try on', 'gloves'], 'politeInvite', ['Bạn muốn thử đôi găng tay này không?', 'Bạn có muốn đeo thử đôi găng tay này không?']],
+        ['He needs to call the receptionist today.', 'Hôm nay anh ấy cần gọi điện cho nhân viên lễ tân.', ['call', 'receptionist', 'today'], 'needsTo', ['Anh ấy cần gọi điện cho lễ tân hôm nay.', 'Hôm nay anh ấy cần gọi cho lễ tân.']]
+      ]
     }
   ];
   const rules = {
@@ -131,6 +187,14 @@ const comparisonContent = (() => {
     group: ['in the store · of the three', 'Use in with a place or group, and of with a set of items. “the cheapest in the store” / “the cheapest of the three”.', 'Dùng in với nơi chốn hoặc nhóm, và of với một tập hợp món đồ. “the cheapest in the store” / “the cheapest of the three”.'],
     one: ['one (singular) · ones (plural)', 'Use one instead of jacket and ones instead of shoes when the noun is already clear.', 'Dùng one thay cho jacket và ones thay cho shoes khi danh từ đã rõ.'],
     prefer: ['Which … do you prefer? · I prefer X to Y.', 'Say “I like this one better than that one” or “I like this one best” when choosing within a group.', 'Dùng “I like this one better than that one” hoặc “I like this one best” khi chọn món thích nhất trong nhóm.'],
+    toVerb: ['Subject + have / need / want / would like + to + base verb', 'All four expressions take to + the base verb: to leave, to buy, to study. Choose by meaning: obligation, necessity, desire, or a polite wish.', 'Cả bốn cấu trúc đều theo sau bởi to + động từ nguyên mẫu: to leave, to buy, to study. Chọn theo nghĩa: nghĩa vụ, sự cần thiết, mong muốn hoặc mong muốn nói lịch sự.'],
+    haveTo: ['have to / has to + base verb', 'Use have to for a requirement or obligation, often because of a rule or situation. Use has to with he, she, or it. “She has to wear a uniform.”', 'Dùng have to cho nghĩa vụ hoặc yêu cầu, thường do quy định hay hoàn cảnh. Dùng has to với he, she hoặc it. “She has to wear a uniform.”'],
+    noObligation: ['don’t have to · don’t need to · mustn’t', '“You don’t have to pay today” and “You don’t need to pay today” mean paying today is optional or unnecessary. “You mustn’t pay today” means paying today is forbidden.', '“You don’t have to pay today” và “You don’t need to pay today” nghĩa là không bắt buộc hoặc không cần trả hôm nay. “You mustn’t pay today” nghĩa là không được trả hôm nay.'],
+    needTo: ['need to / needs to + base verb', 'Use need to for a practical necessity. “I need to buy a ticket to travel.” Add -s with he, she, or it. “He needs to buy a ticket.”', 'Dùng need to khi một việc là cần thiết để đạt mục đích. “I need to buy a ticket to travel.” Thêm -s với he, she hoặc it. “He needs to buy a ticket.”'],
+    wantTo: ['want to / wants to + base verb', 'Use want to for a desire or preference. “I want to visit a friend.” Use wants to with he, she, or it.', 'Dùng want to để nói mình muốn làm gì. “I want to visit a friend.” Dùng wants to với he, she hoặc it.'],
+    doSupport: ['do / does + subject + have / need / want + to + base verb', 'Use do or does for questions, and don’t or doesn’t for negatives. After does or doesn’t, use have, need, or want. “Does she have to leave?” / “He doesn’t want to leave.”', 'Dùng do hoặc does trong câu hỏi, don’t hoặc doesn’t trong câu phủ định. Sau does hoặc doesn’t, dùng have, need hoặc want. “Does she have to leave?” / “He doesn’t want to leave.”'],
+    wouldLikeTo: ['would like to / ’d like to + base verb', 'Would like to expresses a wish more politely than want to, especially when speaking to someone you do not know well. The form is the same for all subjects: “I’d like to try on this jacket.” / “She’d like to try it on.”', 'Would like to diễn đạt mong muốn lịch sự hơn want to, nhất là khi nói với người chưa quen. Mẫu này giống nhau với mọi chủ ngữ: “I’d like to try on this jacket.” / “She’d like to try it on.”'],
+    wouldQuestion: ['Would + subject + like to …? · subject + would not like to …', 'Move would to the front for polite offers or invitations. Put not after would for negatives. “Would you like to try on this jacket?” / “I wouldn’t like to work at night.”', 'Đưa would lên đầu câu khi mời hoặc đề nghị lịch sự. Đặt not sau would trong câu phủ định. “Would you like to try on this jacket?” / “I wouldn’t like to work at night.”'],
     price: ['How much is this jacket? · How much are these shoes?', 'Read $25.99 as “twenty-five dollars and ninety-nine cents” and $38.20 as “thirty-eight dollars and twenty cents”.', 'Đọc $25.99 là “twenty-five dollars and ninety-nine cents” và $38.20 là “thirty-eight dollars and twenty cents”.']
   };
   const dialogues = [
@@ -180,7 +244,17 @@ const comparisonContent = (() => {
     prefer: 'Subject + prefer(s) + noun / the + adjective + one(s)',
     priceAsk: 'How much + is / are + subject?',
     likeBest: 'Subject + like(s) + noun / the + adjective + one(s) + best',
-    cost: 'Subject + cost(s) + number + dollars + and + number + cents'
+    cost: 'Subject + cost(s) + number + dollars + and + number + cents',
+    hasTo: 'Singular subject + has to + base verb',
+    askNeed: 'Do / Does + subject + need to + base verb?',
+    wantAction: 'Subject + want(s) to + base verb',
+    politeWish: 'Subject + would like to + base verb',
+    noHaveTo: 'Subject + do / does not + have to + base verb',
+    askHaveTo: 'Do / Does + subject + have to + base verb?',
+    noNeedTo: 'Subject + do / does not + need to + base verb',
+    noWantTo: 'Subject + do / does not + want to + base verb',
+    politeInvite: 'Would + subject + like to + base verb?',
+    needsTo: 'He / She / It + needs to + base verb'
   };
   return {sessions, rules, dialogues, translationFormulas};
 })();

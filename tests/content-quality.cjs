@@ -23,7 +23,7 @@ for(const unit of units)for(const [si,session]of unit.sessions.entries()){
   }
  }
 }
-assert.equal(translations,270);assert.equal(units.flatMap(u=>u.sessions).length,24);
+assert.equal(translations,280);assert.equal(units.flatMap(u=>u.sessions).length,25);
 // Exercise-specific lexical help: inflections and possessives should find the taught expression.
 const fixture=[['help','giúp','v'],['homework','bài tập về nhà','n'],['afternoon','buổi chiều','n']];
 const hints=ctx.WynnlingContent.hints({dir:'vi',model:'She often helps her younger brother do his homework in the afternoon.'},fixture);

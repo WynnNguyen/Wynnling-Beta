@@ -9,17 +9,19 @@
   const l = (en, vi) => language === 'vi' ? vi : en;
   const local = ([en, vi]) => l(en, vi);
   const storageKey = 'wynnling-comparisons-progress';
+  const assessmentKey = `mixed-${sessions.length}`;
   const labels = {
     grammar: ['Grammar drill', 'Luyện ngữ pháp'],
     translation: ['Translation', 'Dịch câu'],
     listening: ['Listening · Shopping prices', 'Luyện nghe · Giá mua sắm'],
     mixed: ['Unit 5 assessment', 'Kiểm tra Bài 5'],
-    formula: ['Comparison & preference formulas', 'Công thức so sánh và diễn đạt sở thích']
+    formula: ['Unit 5 grammar formulas', 'Công thức ngữ pháp Bài 5']
   };
   const ruleGroups = [
     ['comp', 'short', 'e', 'double', 'y', 'long', 'irregular'],
     ['super', 'group', 'short', 'e', 'double', 'y', 'long', 'irregular'],
-    ['prefer', 'one', 'price', 'comp', 'super', 'group']
+    ['prefer', 'one', 'price', 'comp', 'super', 'group'],
+    ['toVerb', 'haveTo', 'needTo', 'wantTo', 'wouldLikeTo', 'doSupport', 'wouldQuestion', 'noObligation']
   ];
   const ruleNames = {
     short: 'Tính từ ngắn · -er / -est', e: 'Tận cùng bằng -e · -r / -st',
@@ -30,7 +32,7 @@
 
   const comparisonUnit = {
     id: 'comparisons', name: 'Comparatives & Superlatives',
-    sub: 'Compare items, talk about preferences, and listen for prices.',
+    sub: 'Compare items, listen for prices, and talk about obligations, needs, and wishes.',
     emoji: '🛍️', level: 'A1–A2',
     sessions: sessions.map(lesson => ({
       name: lesson.name, focus: lesson.focus[0], words: lesson.words,
@@ -49,7 +51,7 @@
   }
 
   function lessonDirectory() {
-    const best = bestScore('mixed', 'mixed');
+    const best = bestScore(assessmentKey, 'mixed');
     shell(`<div class="eyebrow">${l('Unit 05', 'Bài 05')} · A1–A2</div>
       <h1>${e(comparisonUnit.name)}</h1><p>${e(comparisonUnit.sub)}</p>
       <div class="guided-note">${l('Guided course: Vocabulary → Matching → Vocabulary quiz → Grammar → Translation.', 'Lộ trình học: Từ vựng → Nối từ → Kiểm tra từ → Ngữ pháp → Luyện dịch.')}</div>
@@ -66,7 +68,7 @@
       }).join('')}
       <div class="session-lesson">
         <div class="num" aria-hidden="true">★</div>
-        <div><b>${local(labels.mixed)}</b><p>${l('12 questions across all three sessions.', '12 câu tổng hợp từ cả ba buổi.')}</p></div>
+        <div><b>${local(labels.mixed)}</b><p>${sessions.length * 4} ${l('questions across all sessions.', 'câu tổng hợp từ tất cả các buổi.')}</p></div>
         <div class="actions">${best === null ? '' : `<span class="mastery-pill">${l('Best score', 'Điểm cao nhất')} · ${best}%</span>`}
           <button class="btn small" onclick="start(${unitIndex},0,'test')">${l('Start assessment', 'Bắt đầu kiểm tra')} →</button></div>
       </div></div>`);
@@ -85,7 +87,7 @@
       [l('Vocabulary bank', 'Từ vựng'), l('Study meanings, word classes and pronunciation.', 'Học nghĩa, từ loại và cách phát âm.'), "navigate('vocab')"],
       [l('Matching', 'Nối từ'), l('Match English words with their Vietnamese meanings.', 'Nối từ tiếng Anh với nghĩa tiếng Việt.'), `startMatch(${unitIndex},${index})`],
       [l('Vocabulary check', 'Kiểm tra từ vựng'), l('10 questions · recognition and recall.', '10 câu · nhận diện và nhớ lại từ.'), `startVocabQuiz(${unitIndex},${index})`],
-      [local(labels.grammar), l('12 questions · practise the forms from this lesson.', '12 câu · luyện các mẫu câu của buổi học.'), `WynnlingComparisons.start('grammar',${index})`],
+      [local(labels.grammar), data.grammar.length + l(' questions · practise the forms from this lesson.', ' câu · luyện các mẫu câu của buổi học.'), `WynnlingComparisons.start('grammar',${index})`],
       [local(labels.translation), l('5 Vietnamese → English and 5 English → Vietnamese.', '5 câu Việt → Anh và 5 câu Anh → Việt.'), `start(${unitIndex},${index})`]
     ];
     if (index === 2) steps.push([local(labels.listening), l('12 questions · listen for prices and preferences.', '12 câu · nghe giá tiền và lựa chọn khi mua sắm.'), `WynnlingComparisons.start('listening',${index})`]);
@@ -166,7 +168,9 @@
 
   function validate(item, response) {
     if (item.cents !== undefined) return priceMatches(item.cents, response);
-    const normalize = answer => WynnlingV21.basic(answer).replace(/\bgrey\b/g, 'gray');
+    const normalize = answer => WynnlingV21.basic(answer).replace(/\bgrey\b/g, 'gray')
+      .replace(/\b(i|you|he|she|it|we|they)'d like\b/g, '$1 would like')
+      .replace(/\bwouldn't\b/g, 'would not');
     return [item.model, ...(item.alternatives || [])].some(model => normalize(model) === normalize(response));
   }
 
@@ -178,7 +182,7 @@
   function saveAttempt(state) {
     const correct = [...state.records.values()].filter(row => row.correct).length;
     const progress = WynnlingStorage.object(storageKey);
-    const key = attempt.kind === 'mixed' ? 'mixed' : String(attempt.session);
+    const key = attempt.kind === 'mixed' ? assessmentKey : String(attempt.session);
     const record = progress[key] || {};
     const previous = record[attempt.kind];
     record[attempt.kind] = Math.max(previous >= 0 && previous <= 1 ? previous : 0, correct / state.records.size);
@@ -239,7 +243,7 @@
     const percentage = Math.round(100 * completed / total);
     const translation = item.kind === 'translation';
     const directions = {
-      grammar: l('Fill in the blank. Include the when needed.', 'Điền vào chỗ trống. Thêm the khi cần.'),
+      grammar: l('Fill in the blank. Use the cue if one is provided.', 'Điền vào chỗ trống. Dùng gợi ý trong ngoặc nếu có.'),
       translation: item.dir === 'vi' ? l('Translate into English.', 'Dịch sang tiếng Anh.') : l('Translate into Vietnamese.', 'Dịch sang tiếng Việt.'),
       listening: item.cents === undefined ? l('Listen and choose the answer.', 'Nghe và chọn đáp án.') : l('Listen and enter a price, e.g. $12.34.', 'Nghe và nhập giá, ví dụ $12.34.')
     };

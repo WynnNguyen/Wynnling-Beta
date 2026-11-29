@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const storage=new Map(),app={innerHTML:''};const doc={documentElement:{lang:'en'},querySelector:s=>s==='#app'?app:null,querySelectorAll:()=>[],getElementById:()=>null,addEventListener(){},head:{append(){}},body:{append(){}},createElement:()=>({textContent:'',classList:{add(){},toggle(){}},setAttribute(){},appendChild(){},append(){}})};
 const ctx={document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console:{info(){},warn(){},log(){}},setTimeout:()=>0,clearTimeout(){},alert(){},Date,Math};ctx.window=ctx;ctx.addEventListener=()=>{};ctx.scrollTo=()=>{};vm.createContext(ctx);
 const scripts=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);for(const file of scripts)vm.runInContext(read(file),ctx,{filename:file});
-const run=s=>vm.runInContext(s,ctx);assert.equal(run('units.length'),5);assert.equal(run('units.reduce((n,u)=>n+u.sessions.length,0)'),24);
+const run=s=>vm.runInContext(s,ctx);assert.equal(run('units.length'),5);assert.equal(run('units.reduce((n,u)=>n+u.sessions.length,0)'),25);
 const lessons=run('units.map(u=>({id:u.id,sessions:u.sessions.map(s=>({name:s.name,words:s.words,vn:s.v3vn,en:s.v3en}))}))');
 let models=0;for(const u of lessons)for(const s of u.sessions)for(const [dir,pairs]of [['vi',s.vn],['en',s.en]])for(const [prompt,model]of pairs){assert.equal(ctx.WynnlingV21.grade({dir,prompt,model},model).status,'correct',prompt);models++}
 // Present Simple, grammar/translation: finish wrong attempts, review, and restart through public entrypoints.
@@ -41,4 +41,4 @@ for(const language of ['en','vi'])for(let si=0;si<6;si++){
  r.ctx.WynnlingAttempts.cancel();r.run(`goSession(0,${si})`);assert.equal(r.run('view'),'psHub');assert.ok(r.app.innerHTML.includes(`${total}/${total}`));
 }
 console.log('Present Simple UI passed: matching entry, all session banks, complete rounds, persisted progress, quiz and return navigation in both languages.');
-console.log(`Application integration passed: ${scripts.length} shipped scripts, 24 sessions, ${models} translation models, 4 exercise engines, cumulative scope, matching, repeated submissions.`);
+console.log(`Application integration passed: ${scripts.length} shipped scripts, 25 sessions, ${models} translation models, 4 exercise engines, cumulative scope, matching, repeated submissions.`);
