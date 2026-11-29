@@ -60,15 +60,14 @@ const oldTopics=vocabularyTopics;
 vocabularyTopics=function(){oldTopics();updateStickers()};
 const oldVocabulary=vocabulary;
 vocabulary=function(){oldVocabulary();const s=units[unit]?.sessions[session];if(!s)return;const icon=document.querySelector("main h1 .vocab-sticker");if(icon)icon.textContent=sticker(s.name,unitIcon(units[unit]))};
-const prevGrammar=grammarTopics;
 grammarTopics=function(){
- // Dedicated formula library. Do not include non-tense learning units.
+ // Keep this directory focused on formulas.
  const available=grammarOnly();
- shell('<section class="v24-grammar"><div class="eyebrow">'+(locale()?"THƯ VIỆN NGỮ PHÁP · A1–A2":"GRAMMAR REFERENCE · A1–A2")+'</div><h1>'+(locale()?"Công thức ngữ pháp":"Grammar Formulas")+'</h1><p>'+(locale()?"Chọn một thì để xem lại công thức, quy tắc sử dụng và luyện 5 câu cho từng dạng. Số đếm, ngày tháng và giờ nằm trong Learning Units.":"Choose a tense to review its formulas, usage rules, and practise five questions per structure. Numbers, dates, and time belong in Learning Units.")+'</p><div class="tense-topic-grid">'+available.map(u=>{
+ shell('<section class="v24-grammar"><div class="eyebrow">'+(locale()?"THƯ VIỆN NGỮ PHÁP · A1–A2":"GRAMMAR REFERENCE · A1–A2")+'</div><h1>'+(locale()?"Công thức ngữ pháp":"Grammar Formulas")+'</h1><p>'+(locale()?"Ôn lại công thức các thì hoặc công thức so sánh và làm bài tập ngắn.":"Review tense or comparison formulas and practise with short drills.")+'</p><div class="tense-topic-grid">'+available.map(u=>{
  const count=tenseGuides[u.id]?.types?.length||0;
  const label=locale()?({present:"Present Simple",continuous:"Present Continuous",future:"Future Simple"}[u.id]):u.id==="present"?"Thì hiện tại đơn":u.id==="continuous"?"Thì hiện tại tiếp diễn":"Thì tương lai đơn";
  return '<article class="tense-topic v24-tense"><span class="tag">A1–A2</span><h3>'+safe(u.name)+'</h3><small class="v24-tense-sub">'+label+'</small><p>'+count+' '+(locale()?"dạng công thức · 5 câu luyện tập mỗi dạng":"formula patterns · five practice questions each")+'</p><button class="btn" onclick="setTense(\''+u.id+'\')">'+(locale()?"Xem công thức & luyện tập":"Review formulas & practise")+' →</button></article>';
- }).join("")+'</div></section>');
+ }).join("")+'<article class="tense-topic v24-tense"><span class="tag">A1–A2</span><h3>'+(locale()?"So sánh hơn và so sánh nhất":"Comparatives &amp; Superlatives")+'</h3><button class="btn" onclick="WynnlingComparisons.formula()">'+(locale()?"Xem công thức &amp; luyện tập":"Review formulas &amp; practise")+'</button></article></div></section>');
 };
 const oldReview=review;
 review=function(){
@@ -82,7 +81,7 @@ review=function(){
 function updateNavState(){
  const nav=document.querySelector(".topnav");
  if(!nav)return;
- const activeGrammar=["grammarTopics","guide","drill"].includes(view);
+ const activeGrammar=["grammarTopics","guide","drill","comparisonFormula"].includes(view);
  nav.querySelectorAll(".nav").forEach(n=>{
   if(/grammarTopics|guide/.test(n.getAttribute("onclick")||""))n.classList.toggle("active",activeGrammar);
  });

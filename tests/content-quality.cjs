@@ -3,14 +3,16 @@ const {ctx,run,app,read}=require('./runtime.cjs');
 const grade=ctx.WynnlingV21.grade,units=run('units');
 assert.match(read('index.html'),/<title>Wynnling Beta<\/title>/);
 const baseline=JSON.parse(read('tests/vocabulary-baseline.json'));
-for(const [ui,u]of units.entries())for(const [si,s]of u.sessions.entries())for(const [wi,word]of baseline[ui][si].entries())assert.equal(s.words[wi][0],word,'Preserve vocabulary index '+[ui,si,wi]);
+for(const [ui,u]of units.slice(0, baseline.length).entries())for(const [si,s]of u.sessions.entries())for(const [wi,word]of baseline[ui][si].entries())assert.equal(s.words[wi][0],word,'Preserve vocabulary index '+[ui,si,wi]);
 let translations=0,words=0,long=0,hintTotal=0;
 for(const unit of units)for(const [si,session]of unit.sessions.entries()){
  words+=session.words.length;
  for(const dir of ['vi','en'])for(const pair of session[dir==='vi'?'v3vn':'v3en']){
   translations++;const item={dir,prompt:pair[0],model:pair[1]},en=dir==='vi'?pair[1]:pair[0];
   assert.doesNotMatch(pair.join(' '),/không đang|\b(?:write|writes|writing|wrote|written)\s+(?:(?:my|your|his|her|our|their|the)\s+)?homework\b/);
-  const hints=ctx.WynnlingContent.hints(item,session.words);hintTotal+=hints.length;
+  if(unit.id==='comparisons')continue; // Unit 5 uses curated hints verified in comparisons.cjs.
+  const hints=ctx.WynnlingContent.hints(item,session.words);
+  hintTotal+=hints.length;
   assert.ok(hints.length>=1&&hints.length<=4,`${unit.id}/${si}: ${en}`);
   if(en.split(' ').length>=12){long++;assert.ok(hints.length>=3,en)}
   for(const hint of hints){
@@ -21,7 +23,7 @@ for(const unit of units)for(const [si,session]of unit.sessions.entries()){
   }
  }
 }
-assert.equal(translations,240);assert.equal(units.flatMap(u=>u.sessions).length,21);
+assert.equal(translations,270);assert.equal(units.flatMap(u=>u.sessions).length,24);
 // Exercise-specific lexical help: inflections and possessives should find the taught expression.
 const fixture=[['help','giúp','v'],['homework','bài tập về nhà','n'],['afternoon','buổi chiều','n']];
 const hints=ctx.WynnlingContent.hints({dir:'vi',model:'She often helps her younger brother do his homework in the afternoon.'},fixture);
