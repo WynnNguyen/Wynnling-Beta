@@ -101,7 +101,7 @@ const comparisonContent = (() => {
         ['Of the three jackets, I like the blue one ___. (best / better)', 'best', 'prefer'],
         ['I like this bag ___ (best / better) than that one.', 'better', 'prefer', ['more']],
         ['The black shoes are ___ (expensive) than the white ones.', 'more expensive', 'long'],
-        ['These are ___ (comfortable) shoes in the store.', 'the most comfortable', 'super'],
+        ['Of the three jackets, the red one is ___ (stylish).', 'the most stylish', 'super'],
         ['I prefer the red jacket ___ (to / than) the black one.', 'to', 'prefer'],
         ['The gray jacket is ___ (cheap) of the three.', 'the cheapest', 'group']
       ],

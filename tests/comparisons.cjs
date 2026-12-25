@@ -96,6 +96,9 @@ for (const language of ['en', 'vi']) {
     for (const [prompt, answer] of [...grammar, ...translation]) mixed.set(prompt, answer);
   }
 
+  // A duplicated prompt can hide for many runs if the assessment only samples one copy.
+  const bankSize = sessions.reduce((n,s) => n+s.grammar.length+s.translations.length, 0);
+  assert.equal(mixed.size, bankSize, 'Every Unit 5 assessment prompt must be unique across sessions');
   exercise(runtime, 'mixed', 0, 16, mixed);
   assert.equal([...ctx.WynnlingAttempts.state().records.values()].filter(record => record.item.clip?.startsWith('4-')).length, 2);
   ctx.WynnlingAttempts.lessons();
