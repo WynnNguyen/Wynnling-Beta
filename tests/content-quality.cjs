@@ -10,7 +10,7 @@ for(const unit of units)for(const [si,session]of unit.sessions.entries()){
  for(const dir of ['vi','en'])for(const pair of session[dir==='vi'?'v3vn':'v3en']){
   translations++;const item={dir,prompt:pair[0],model:pair[1]},en=dir==='vi'?pair[1]:pair[0];
   assert.doesNotMatch(pair.join(' '),/không đang|\b(?:write|writes|writing|wrote|written)\s+(?:(?:my|your|his|her|our|their|the)\s+)?homework\b/);
-  if(unit.id==='comparisons')continue; // Unit 5 uses curated hints verified in comparisons.cjs.
+  if(unit.id==='comparisons'||units.indexOf(unit)>=5)continue; // Curated hints are checked by comparisons.cjs and day16.cjs.
   const hints=ctx.WynnlingContent.hints(item,session.words);
   hintTotal+=hints.length;
   assert.ok(hints.length>=1&&hints.length<=4,`${unit.id}/${si}: ${en}`);
@@ -23,7 +23,7 @@ for(const unit of units)for(const [si,session]of unit.sessions.entries()){
   }
  }
 }
-assert.equal(translations,280);assert.equal(units.flatMap(u=>u.sessions).length,25);
+assert.equal(translations,440);assert.equal(units.flatMap(u=>u.sessions).length,41);
 // Exercise-specific lexical help: inflections and possessives should find the taught expression.
 const fixture=[['help','giúp','v'],['homework','bài tập về nhà','n'],['afternoon','buổi chiều','n']];
 const hints=ctx.WynnlingContent.hints({dir:'vi',model:'She often helps her younger brother do his homework in the afternoon.'},fixture);

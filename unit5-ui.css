@@ -17,3 +17,9 @@
 .comparison-audio audio { display: block; width: 100%; max-width: 28rem; margin: 12px 0; }
 #comparisonAudioStatus:empty { display: none; }
 .comparison-audio .comparison-disclosure p:last-child { margin-bottom: 0; }
+
+/* The full bilingual Unit 9 name widens the native unit picker in Units 1–3. */
+main .row:has(> select[aria-label="Unit"]) { flex-wrap: wrap; }
+main .row > select[aria-label="Unit"] { max-width: 100%; min-width: 0; }
+.practice-cue { margin: 12px 0; }
+.formula-card .formula-actions { flex-wrap: wrap; gap: 8px; }

@@ -105,7 +105,7 @@ for (const language of ['en', 'vi']) {
   const grammarTopics = run('unit5Grammar');
   const grammarGroups = run('unit5GrammarGroups');
   assert.equal((app.innerHTML.match(/class="tense-topic-grid"/g) || []).length, 1);
-  assert.equal((app.innerHTML.match(/class="tense-topic v24-tense"/g) || []).length, 5);
+  assert.equal((app.innerHTML.match(/class="tense-topic v24-tense"/g) || []).length, 10);
   assert.doesNotMatch(app.innerHTML, /WynnlingComparisons\.start\(/);
   for (const [groupId, group] of Object.entries(grammarGroups)) {
     run("navigate('grammarTopics')");
