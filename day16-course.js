@@ -1,10 +1,10 @@
 // Units share the lesson, attempt, audio, vocabulary and reference views with Unit 5.
 const day16 = (() => {
   const descriptions = [
-    ['past', 'Past Simple', 'Thì quá khứ đơn', 'Talk about completed actions, past states and routines.', 'Kể lại hành động, trạng thái và thói quen trong quá khứ.', '📖'],
-    ['calendar', 'Days, Dates & Seasons', 'Thứ, ngày tháng và các mùa', 'Plan a week, share important dates and describe the weather.', 'Sắp xếp lịch trong tuần, nói về ngày quan trọng và thời tiết.', '📅'],
-    ['pastContinuous', 'Past Continuous', 'Thì quá khứ tiếp diễn', 'Describe what was happening and what happened next.', 'Kể việc đang diễn ra và sự việc xảy đến sau đó.', '🕰️'],
-    ['quantities', 'Countable & Uncountable Nouns and Quantifiers', 'Danh từ đếm được, không đếm được và từ chỉ lượng', 'Shop for groceries, talk about portions and ask about prices.', 'Mua thực phẩm, nói về khẩu phần và hỏi giá.', '🛒']
+    ['past', 'Past Simple', 'Thì quá khứ đơn', 'Talk about completed actions, past states and routines.', 'Kể lại những việc đã làm, cảm xúc và thói quen trước đây.', '📖'],
+    ['calendar', 'Days, Dates & Seasons', 'Các thứ trong tuần, ngày tháng và các mùa', 'Plan a week, share important dates and describe the weather.', 'Lên lịch cho cả tuần, nói về những ngày quan trọng và mô tả thời tiết.', '📅'],
+    ['pastContinuous', 'Past Continuous', 'Thì quá khứ tiếp diễn', 'Describe what was happening and what happened next.', 'Kể lại những việc đang diễn ra cùng lúc hoặc khi có một việc khác xen vào.', '🕰️'],
+    ['quantities', 'Countable & Uncountable Nouns and Quantifiers', 'Danh từ đếm được, danh từ không đếm được và từ chỉ lượng', 'Shop for groceries, talk about portions and ask about prices.', 'Hỏi giá và nói rõ số lượng khi mua thực phẩm hoặc gọi món.', '🛒']
   ];
   const cues = [
     'Xác định chủ ngữ số ít hay số nhiều. Chú ý trường hợp you.',
@@ -70,7 +70,7 @@ const day16 = (() => {
       const i = u*4+s;
       const {words, translations} = day16Language[i];
       const [header, ...rows] = block.split('\n');
-      const [title, titleVi, en, vi] = header.split('|');
+      const [title, titleVi, focusEn, focusVi] = header.split('|');
       const rules = rows.filter(x=>!/^[@0-9]/.test(x)).map(x=>x.split('|'));
       translations.forEach((row,j)=>{
         row.pattern = specificForms[i]?.[j] || rules[row.formula][0];
@@ -87,7 +87,7 @@ const day16 = (() => {
         return [en, vi, pattern, pair.en, pair.vi];
       });
       const key = id+s;
-      const focus = [en,vi];
+      const focus = [focusEn,focusVi];
       const drills = [
         [0,3,5,7,9],[1,2,5,7,9],[0,1,5,6,9],[0,3,4,6,9],
         [0,1,2,5,9],[0,1,5,7,8],[0,2,4,6,8],[1,3,4,6,9],
@@ -96,7 +96,7 @@ const day16 = (() => {
       ][i];
       group.topics.push(key);
       topics[key] = {unit:u+5, session:s, title:[title,titleVi], description:focus, forms, drills};
-      return {name:title,vi,focus,words,rules,grammar,context,translations,story:day16Listening[i]};
+      return {name:title,vi:titleVi,focus,words,rules,grammar,context,translations,story:day16Listening[i]};
     });
     return {id, name, vi, intro, introVi, emoji, sessions};
   });

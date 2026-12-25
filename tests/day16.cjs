@@ -147,3 +147,44 @@ console.log('Day 16 passed in both languages: 16 sessions, all practice types, g
   verify(8,3,"I'd like a cup of tea, please.","I would like a cup of tea please","I would like a cup of coffee please");
   verify(8,3,"Một hộp sữa giá bao nhiêu?","Một hộp sữa bao nhiêu tiền?","Hai hộp sữa giá bao nhiêu?");
 }
+
+// The title and the learning objective are separate fields. Verify what students
+// actually see on a saved-language load and after switching languages in place.
+{
+  const r=createRuntime({storage:{'wynnling-ui-language':'vi'}});
+  const {run,ctx,app}=r;
+  const escaped=run('escapeHtml');
+  const headings=()=>Array.from(app.innerHTML.matchAll(/<h1[^>]*>(.*?)<\/h1>/g),m=>m[1]);
+  const calendar=['Các thứ trong tuần và lịch sinh hoạt','Ngày tháng và sinh nhật','Bốn mùa và thời tiết','Lịch hẹn và chuyến đi'];
+  for(const lang of ['vi','en','vi']){
+    if(run('language')!==lang)ctx.toggleLanguage(lang);
+    const units=run('units');
+    if(lang==='vi')assert.deepEqual(Array.from(units[6].sessions,s=>s.name),calendar);
+    run("navigate('curriculum')");
+    const directory=app.innerHTML;
+    run("navigate('vocabTopics')");
+    const vocab=app.innerHTML;
+    for(const [ui,u] of units.entries()){
+      assert.ok(directory.includes('<h2>'+escaped(u.name)+'</h2>'),u.name);
+      ctx.v23OpenUnit(ui);
+      assert.ok(headings().some(h=>h.includes(escaped(u.name))||h.includes(u.name)),u.name);
+      const detail=app.innerHTML;
+      for(const [si,s] of u.sessions.entries()){
+        const title=escaped(s.name);
+        assert.notEqual(s.name,s.focus);
+        assert.ok(detail.includes('>'+title+'<'),title);
+        assert.ok(vocab.includes('>'+title+'<'),title);
+        ctx.goSession(ui,si);
+        assert.ok(headings().some(h=>h.startsWith(title)),title);
+        if(ui>=5){
+          const key=u.id+si, topic=run('day16.topics["'+key+'"]');
+          assert.equal(s.name,topic.title[lang==='vi'?1:0]);
+          assert.ok(app.innerHTML.includes('<p>'+escaped(s.focus)+'</p>'));
+          ctx.WynnlingComparisons.formula(u.id);
+          assert.ok(app.innerHTML.includes('<h3>'+title+'</h3>'),title);
+        }
+      }
+    }
+  }
+}
+console.log('All 9 unit and 41 session titles passed in both languages, including the separate Vietnamese descriptions.');

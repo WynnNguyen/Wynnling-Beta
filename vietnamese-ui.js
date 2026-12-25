@@ -4,11 +4,11 @@
 const names=[
  ['Thì hiện tại đơn','Thì hiện tại tiếp diễn','Thì tương lai đơn','Số đếm, ngày tháng và giờ giấc','So sánh hơn và so sánh nhất'],
  [
-  ['Sinh hoạt và thói quen','Gia đình và các mối quan hệ','Trường học và học tập','Công việc và nghề nghiệp','Sở thích và thời gian rảnh','Tính cách, cảm xúc và sở thích'],
-  ['Hoạt động đang diễn ra','Thể thao và vận động','Nhà cửa và việc nhà','Học tập và công việc','Đi lại trong thành phố'],
-  ['Kế hoạch cho ngày mai','Lời hứa và sự giúp đỡ','Lời mời và quyết định','Hỏi thông tin về tương lai','Dự đoán và hy vọng'],
-  ['Số đếm và số thứ tự','Thứ, tháng và ngày','Cách đọc giờ','Tiền và giá cả','Luyện tập tổng hợp'],
-  ['So sánh hơn','So sánh nhất','Mua sắm và sở thích','Nghĩa vụ, nhu cầu và mong muốn']
+  ['Sinh hoạt và thói quen hằng ngày','Gia đình và các mối quan hệ','Trường lớp và việc học','Công việc và nghề nghiệp','Sở thích và thời gian rảnh','Tính cách, cảm xúc và sở thích'],
+  ['Chuyện gì đang diễn ra?','Thể thao và vận động','Nhà ở và việc nhà','Việc học và công việc','Đi lại trong thành phố'],
+  ['Kế hoạch cho ngày mai','Lời hứa và sự giúp đỡ','Lời mời và quyết định','Hỏi về những việc sắp tới','Dự đoán và hy vọng'],
+  WynnlingV22.sessionData.map(s=>s.vn),
+  ['So sánh hơn','So sánh nhất','Mua sắm và lựa chọn theo sở thích','Nghĩa vụ, nhu cầu và mong muốn']
  ]
 ];
 for (const course of day16.courses) {
@@ -20,6 +20,9 @@ function localize(){
  const vi=language==='vi';
  units.forEach((u,i)=>{u.name=vi?names[0][i]:originals[i].name;u.sub=vi?['Thói quen và sinh hoạt hằng ngày','Hành động đang diễn ra và tình huống tạm thời','Dự đoán, lời hứa, lời mời và quyết định','Số đếm, ngày tháng, giờ giấc và giá cả','So sánh các món đồ, luyện nghe giá tiền và nói về nghĩa vụ, nhu cầu, mong muốn.',...day16.courses.map(c=>c.introVi)][i]:originals[i].sub;
  u.sessions.forEach((s,j)=>{s.name=vi?names[1][i][j]:originals[i].sessions[j].name;
+ if(i===0)s.focus=vi?'15 câu ngữ pháp · 15 câu dịch':originals[i].sessions[j].focus;
+ if(i===3)s.focus=vi?WynnlingV22.sessionData[j].vnIntro:WynnlingV22.sessionData[j].intro;
+ if(i===4)s.focus=comparisonContent.sessions[j].focus[vi?1:0];
  if(i>=5)s.focus=day16.courses[i-5].sessions[j].focus[vi?1:0];
  if(i===1)s.focus=vi?['Khẳng định · be + V-ing','Phủ định · be + not + V-ing','Câu hỏi có/không · be + S + V-ing','Câu hỏi với từ để hỏi','Ôn tập thì hiện tại tiếp diễn'][j]:originals[i].sessions[j].focus;
  if(i===2)s.focus=vi?['Khẳng định · will + V₀','Phủ định · will not + V₀','Câu hỏi có/không · Will + S + V₀','Câu hỏi với từ để hỏi · WH + will','Ôn tập thì tương lai đơn'][j]:originals[i].sessions[j].focus;
